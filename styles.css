@@ -70,14 +70,14 @@ nav .nav-active::after { content: ""; position: absolute; height: 2px; backgroun
   inset: 0 0 0 24%;
   background:
     linear-gradient(90deg, var(--hero-wash) 0%, #e3edf3eb 12%, #e3edf374 31%, transparent 51%),
-    url("rain-landscape.jpg") center 62% / cover no-repeat;
+    url("rain-landscape.webp") center 62% / cover no-repeat;
 }
 .hero::after {
   right: 7%;
   bottom: 4%;
   width: min(34%, 340px);
   aspect-ratio: 1.1;
-  background: url("eeyore-rain.jpg") center 65% / 100% auto no-repeat;
+  background: url("eeyore-rain.webp") center 65% / 100% auto no-repeat;
   filter: brightness(1.12) saturate(.82) contrast(.92);
   mask-image:
     linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent),
@@ -122,14 +122,10 @@ nav .nav-active::after { content: ""; position: absolute; height: 2px; backgroun
   aspect-ratio: 3 / 2;
   margin-bottom: 12px;
   border-radius: 9px;
+  overflow: hidden;
   background-color: var(--tint);
-  background-size: 300% 300%;
-  background-position: var(--meal-photo-position);
-  background-repeat: no-repeat;
 }
-.meal-card[data-kind="breakfast"] .meal-photo { background-image: url("breakfast-photos.jpg"); }
-.meal-card[data-kind="lunch"] .meal-photo { background-image: url("lunch-photos.jpg"); }
-.meal-card[data-kind="dinner"] .meal-photo { background-image: url("dinner-photos.jpg"); }
+.meal-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .meal-photo-caption { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 4px; background: #213244e8; color: #fff; font-size: .75rem; }
 .meal-kind { display: flex; align-items: center; gap: 8px; color: #3b5571; font-size: .91rem; font-weight: 700; }
 .meal-icon { width: 29px; height: 29px; border-radius: 8px; background: #f1ead7; color: #6f502c; display: inline-grid; place-items: center; font-size: 1.16rem; line-height: 1; }
@@ -225,7 +221,7 @@ dialog::backdrop { background: #152c449c; }
     height: var(--art-height);
     background:
       linear-gradient(180deg, var(--hero-wash), #e3edf359 25%, transparent 49%),
-      url("rain-landscape.jpg") center 64% / cover no-repeat;
+      url("rain-landscape.webp") center 64% / cover no-repeat;
   }
   .hero::after { right: 8%; bottom: 2px; width: min(55%, calc(var(--art-height) * 1.03), 220px); }
   .hero h1 { font-size: clamp(2rem, 8vw, 2.7rem); margin: 8px 0; }

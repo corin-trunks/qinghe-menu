@@ -165,7 +165,14 @@
     const tile = exact >= 0 ? exact
       : photoFallbacks[type].find(([pattern]) => pattern.test(meal.title))?.[1] ?? defaultPhoto[type];
     const photo = element("div", { className: "meal-photo" });
-    photo.style.setProperty("--meal-photo-position", `${(tile % 3) * 50}% ${Math.floor(tile / 3) * 50}%`);
+    const image = element("img");
+    image.alt = "";
+    image.width = 384;
+    image.height = 256;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.src = `${type}-${tile + 1}.webp`;
+    photo.append(image);
     if (exact < 0) photo.append(element("span", { className: "meal-photo-caption", text: "同类搭配示意" }));
     else photo.setAttribute("aria-hidden", "true");
     return photo;
