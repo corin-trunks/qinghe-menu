@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7fc">
+  <meta name="description" content="一周三餐搭配。广州午餐外食，带盒马买菜搜索词的家常晚餐，支持随机换餐和按口味、菜系换餐。">
+  <title>清禾食记｜一周三餐</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="daytime.js" defer></script>
+  <script src="dinner.js" defer></script>
+  <script src="breakfast-cuisines.js" defer></script>
+  <script src="lunch-cuisines.js" defer></script>
+  <script src="dinner-cuisines.js" defer></script>
+  <script src="places.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand" aria-label="清禾食记，返回顶部"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>清禾食记</span></a>
+      <nav aria-label="页面导航">
+        <a href="#plan" class="nav-active">一周菜单</a>
+        <button type="button" data-open="lunch">附近午餐</button>
+        <button type="button" data-open="dinner">晚餐做法</button>
+      </nav>
+    </div>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="icon pin" aria-hidden="true"></span> 广州 · 一周饮食计划</p>
+        <h1 id="hero-title">一周三餐，<br>吃得合口味。</h1>
+        <p class="hero-description">午餐附近吃，晚餐回家做。<br>想换哪一餐就点「不喜欢」，晚餐附盒马买菜词。</p>
+        <div class="hero-tags"><span><i aria-hidden="true"></i>不辣</span><span><i aria-hidden="true"></i>不放香菜</span><span><i aria-hidden="true"></i>粤式为主</span></div>
+      </div>
+    </section>
+
+    <section id="plan" class="plan" aria-labelledby="plan-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="week-date"></p>
+          <h2 id="plan-title">本周菜单</h2>
+        </div>
+        <div class="week-nav">
+          <button type="button" data-week="-1" aria-label="上一周" title="上一周"><span class="chevron previous" aria-hidden="true"></span></button>
+          <button type="button" id="this-week">回到本周</button>
+          <button type="button" data-week="1" aria-label="下一周" title="下一周"><span class="chevron" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div id="week-days" class="week-days" role="group" aria-label="选择星期"></div>
+      <div class="day-heading"><h3 id="day-title"></h3><span id="variety" class="variety"><i aria-hidden="true"></i><span></span></span></div>
+      <div class="meal-grid" id="meals"></div>
+      <noscript><p>请开启浏览器的 JavaScript 查看并更换菜单。</p></noscript>
+    </section>
+
+    <aside class="guidance" aria-label="份量提示">
+      <span class="guide-icon" aria-hidden="true">i</span>
+      <div>
+        <strong>规律吃三餐，份量按饥饱调整</strong>
+        <p>午晚餐搭配主食、蔬菜和鱼、肉、蛋或豆制品。没吃饱可以添饭、加蛋或加豆腐。两餐之间饿了，可以加酸奶配水果，或牛奶配全麦吐司。</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="wrap footer">
+    <span>菜品配图为示意 · 背景参考图标注 小红书号 3804173634</span>
+    <a href="https://www.nhc.gov.cn/sps/c100088/202505/6b7a718abd4848e8a3e98fc561a8858b.shtml" target="_blank" rel="noopener">膳食搭配参考 · 国家卫生健康委</a>
+  </footer>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-content">
+      <div class="dialog-head">
+        <div><p class="eyebrow" id="detail-kicker"></p><h2 id="detail-title"></h2></div>
+        <button type="button" class="close" data-close autofocus aria-label="关闭">×</button>
+      </div>
+      <div id="detail-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="filter-dialog" aria-labelledby="filter-title">
+    <div class="dialog-content">
+      <div class="dialog-head">
+        <div><p class="eyebrow" id="filter-kicker">换一餐</p><h2 id="filter-title">想吃什么？</h2></div>
+        <button type="button" class="close" data-close autofocus aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-body filter-body">
+        <fieldset><legend>口味</legend><div id="flavor-options" class="options"></div></fieldset>
+        <fieldset><legend>菜系</legend><div id="cuisine-options" class="options"></div></fieldset>
+        <p class="small-text" id="filter-count" aria-live="polite"></p>
+        <button class="primary filter-submit" id="apply-filter" type="button">按选择推荐</button>
+      </div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
