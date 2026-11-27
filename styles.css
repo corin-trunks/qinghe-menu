@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  --ground: #f3f7fc;
-  --paper: #ffffff;
+  --ground: #e8eff1;
+  --paper: #fcfefd;
   --ink: #1e334c;
   --muted: #53657a;
   --accent: #315680;
   --deep: #203e60;
-  --border: #d7e2ee;
-  --tint: #e9f0f9;
+  --border: #cedce2;
+  --tint: #e7eff4;
   --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --serif: "Songti SC", "Noto Serif CJK SC", "STSong", SimSun, serif;
 }
@@ -17,8 +17,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(70rem 36rem at 100% 8%, #dceafa 0%, transparent 76%),
-    radial-gradient(45rem 30rem at 0% 73%, #e5eef9 0%, transparent 80%),
+    radial-gradient(70rem 36rem at 100% 8%, #d2e2eb 0%, transparent 76%),
+    radial-gradient(45rem 30rem at 0% 73%, #dde8e0 0%, transparent 80%),
     var(--ground);
   color: var(--ink);
   font: 1rem/1.65 var(--body);
@@ -32,7 +32,7 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid #456f9a; outline-offset: 4px; }
 p, h1, h2, h3, h4 { margin: 0; }
 .wrap { width: min(1120px, calc(100% - 72px)); margin-inline: auto; }
-.topbar { border-bottom: 1px solid #dce6f1; background: #f9fbff; }
+.topbar { border-bottom: 1px solid var(--border); background: #f0f5f6; }
 .topbar-inner { min-height: 67px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--deep); font-family: var(--serif); font-size: 1.24rem; font-weight: 800; letter-spacing: .07em; text-decoration: none; white-space: nowrap; }
 .brand-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; position: relative; background: #3d628a; color: #ecf5ff; }
@@ -46,7 +46,7 @@ nav a:hover, nav button:hover { color: var(--deep); }
 nav .nav-active { color: var(--accent); font-weight: 700; }
 nav .nav-active::after { content: ""; position: absolute; height: 2px; background: #577fa7; bottom: -1px; left: 0; right: 0; border-radius: 2px 2px 0 0; }
 .hero {
-  --hero-wash: #e6f0f9;
+  --hero-wash: #e3edf3;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -69,7 +69,7 @@ nav .nav-active::after { content: ""; position: absolute; height: 2px; backgroun
 .hero::before {
   inset: 0 0 0 24%;
   background:
-    linear-gradient(90deg, var(--hero-wash) 0%, #e6f0f9eb 12%, #e6f0f974 31%, transparent 51%),
+    linear-gradient(90deg, var(--hero-wash) 0%, #e3edf3eb 12%, #e3edf374 31%, transparent 51%),
     url("rain-landscape.jpg") center 62% / cover no-repeat;
 }
 .hero::after {
@@ -143,8 +143,9 @@ nav .nav-active::after { content: ""; position: absolute; height: 2px; backgroun
 .meal-actions button { border: 0; min-height: 37px; font-size: .87rem; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
 .meal-actions .detail { background: var(--tint); color: var(--deep); font-weight: 700; }
 .meal-actions .detail:hover { background: #dce9f6; }
-.meal-actions .reject { background: transparent; color: #415d7b; }
-.meal-actions .reject:hover { background: #edf3f9; color: var(--deep); }
+.meal-actions .recent, .meal-actions .reject { background: transparent; color: #415d7b; }
+.meal-actions .recent { border: 1px solid var(--border); }
+.meal-actions .recent:hover, .meal-actions .reject:hover { background: var(--tint); color: var(--deep); }
 .refresh { margin-right: 4px; font-size: 1.04em; }
 .guidance { margin: 23px 0; display: flex; align-items: flex-start; gap: 12px; border-radius: 13px; background: #e9f0f8; color: #3e5a75; padding: 13px 17px; font-size: .9rem; }
 .guide-icon { flex: none; width: 20px; height: 20px; margin-top: 2px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 700 .8rem/1 var(--body); }
@@ -185,6 +186,10 @@ dialog::backdrop { background: #152c449c; }
 .primary:disabled { opacity: .55; }
 .filter-submit { display: block; width: 100%; margin-top: 12px; }
 .location-info { margin-top: 10px; overflow-wrap: anywhere; }
+.location-status { margin-top: 7px; }
+.repeat-list { display: grid; gap: 8px; }
+.repeat-option { display: grid; gap: 3px; text-align: left; padding: 9px 12px; }
+.repeat-option:disabled { color: var(--muted); background: var(--tint); }
 .order-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .order-links .outline { display: inline-flex; align-items: center; text-decoration: none; }
 .order-note { margin-top: 17px; }
@@ -219,7 +224,7 @@ dialog::backdrop { background: #152c449c; }
     inset: auto 0 0;
     height: var(--art-height);
     background:
-      linear-gradient(180deg, var(--hero-wash), #e6f0f959 25%, transparent 49%),
+      linear-gradient(180deg, var(--hero-wash), #e3edf359 25%, transparent 49%),
       url("rain-landscape.jpg") center 64% / cover no-repeat;
   }
   .hero::after { right: 8%; bottom: 2px; width: min(55%, calc(var(--art-height) * 1.03), 220px); }
@@ -244,5 +249,10 @@ dialog::backdrop { background: #152c449c; }
   dialog { width: 100%; max-width: none; max-height: 90dvh; margin: auto 0 0; border-radius: 19px 19px 0 0; }
   .dialog-body { padding: 14px 17px max(20px, env(safe-area-inset-bottom)); }
   .dialog-head { padding: 16px 17px 12px; }
+}
+@media (max-width: 310px) {
+  .topbar-inner { flex-wrap: wrap; gap: 3px; padding-top: 7px; }
+  nav { flex: 1 0 100%; min-height: 34px; justify-content: space-between; }
+  .meal-actions { flex-wrap: wrap; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

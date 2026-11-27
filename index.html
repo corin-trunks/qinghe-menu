@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f7fc">
+  <meta name="theme-color" content="#e8eff1">
   <meta name="description" content="一周三餐搭配。广州午餐外食，带盒马买菜搜索词的家常晚餐，支持随机换餐和按口味、菜系换餐。">
-  <title>清禾食记｜一周三餐</title>
+  <title>云云的一日三餐推荐</title>
   <link rel="stylesheet" href="styles.css">
   <script src="daytime.js" defer></script>
   <script src="dinner.js" defer></script>
@@ -18,7 +18,7 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a href="#top" class="brand" aria-label="清禾食记，返回顶部"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>清禾食记</span></a>
+      <a href="#top" class="brand" aria-label="云云食记，返回顶部"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>云云食记</span></a>
       <nav aria-label="页面导航">
         <a href="#plan" class="nav-active">一周菜单</a>
         <button type="button" data-open="lunch">附近午餐</button>
@@ -30,7 +30,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><span class="icon pin" aria-hidden="true"></span> 广州 · 一周饮食计划</p>
-        <h1 id="hero-title">一周三餐，<br>吃得合口味。</h1>
+        <h1 id="hero-title">云云的<br>一日三餐推荐</h1>
         <p class="hero-description">午餐附近吃，晚餐回家做。<br>想换哪一餐就点「不喜欢」，晚餐附盒马买菜词。</p>
         <div class="hero-tags"><span><i aria-hidden="true"></i>不辣</span><span><i aria-hidden="true"></i>不放香菜</span><span><i aria-hidden="true"></i>粤式为主</span></div>
       </div>
@@ -90,6 +90,15 @@
         <p class="small-text" id="filter-count" aria-live="polite"></p>
         <button class="primary filter-submit" id="apply-filter" type="button">按选择推荐</button>
       </div>
+    </div>
+  </dialog>
+  <dialog id="repeat-dialog" aria-labelledby="repeat-title">
+    <div class="dialog-content">
+      <div class="dialog-head">
+        <div><p class="eyebrow" id="repeat-kicker"></p><h2 id="repeat-title"></h2></div>
+        <button type="button" class="close" data-close autofocus aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-body repeat-list" id="repeat-options"></div>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

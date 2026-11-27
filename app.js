@@ -28,6 +28,7 @@
   const $ = (selector) => document.querySelector(selector);
   const detail = $("#detail-dialog");
   const filter = $("#filter-dialog");
+  const repeat = $("#repeat-dialog");
   const dishes = new Map(Object.values(mealTypes).flatMap(({ catalog }) => catalog.map((meal) => [meal.id, meal])));
 
   function shanghaiDate() {
@@ -70,6 +71,9 @@
 
   const saved = readStore();
   let placeId = places.some(({ id }) => id === saved.placeId) ? saved.placeId : places[0].id;
+  let phoneCenter = "";
+  let locationRequest = null;
+  let locationFeedback = "";
 
   function save() {
     const entries = Object.entries(saved.weeks || {});
@@ -81,16 +85,16 @@
     }
   }
 
-  function openWeek() {
-    const rotations = Math.round((week - firstWeek) / (7 * dayMs));
-    const savedPlan = saved.weeks?.[week];
+  function planForWeek(start) {
+    const rotations = Math.round((start - firstWeek) / (7 * dayMs));
+    const savedPlan = saved.weeks?.[start];
     const used = new Set();
     const remainingCuisines = Object.fromEntries(Object.entries(mealTypes).map(([type, { catalog }]) => {
       const counts = new Map();
       for (const { cuisine } of catalog) counts.set(cuisine, (counts.get(cuisine) || 0) + 1);
       return [type, counts];
     }));
-    plan = dayNames.map((_, dayIndex) => {
+    return dayNames.map((_, dayIndex) => {
       return Object.fromEntries(Object.entries(mealTypes).map(([type, { catalog }]) => {
         const savedSlot = savedPlan?.[dayIndex]?.[type];
         const offset = (rotations * 5 + dayIndex) % catalog.length;
@@ -98,12 +102,11 @@
         const candidates = [...catalog.slice(index), ...catalog.slice(0, index)];
         const savedMeal = catalog.find(({ id }) => id === savedSlot?.id);
         const counts = remainingCuisines[type];
-        const meal = savedMeal && !used.has(savedMeal.title)
-          ? savedMeal
-          : candidates.find(({ title, cuisine }) => !used.has(title) && counts.get(cuisine) > 1)
-            || candidates.find(({ title }) => !used.has(title)) || candidates[0];
+        const meal = savedMeal
+          || candidates.find(({ title, cuisine }) => !used.has(title) && counts.get(cuisine) > 1)
+          || candidates.find(({ title }) => !used.has(title)) || candidates[0];
+        if (!used.has(meal.title)) counts.set(meal.cuisine, counts.get(meal.cuisine) - 1);
         used.add(meal.title);
-        counts.set(meal.cuisine, counts.get(meal.cuisine) - 1);
         const history = Array.isArray(savedSlot?.history)
           ? savedSlot.history.filter((id) => catalog.some((candidate) => candidate.id === id)) : [];
         return [type, { id: meal.id, history }];
@@ -194,12 +197,14 @@
         .filter(Boolean).map((text) => element("span", { text })));
       const actions = element("div", { className: "meal-actions" });
       const view = button(meta.action, "detail", () => showDetail(type));
+      const recent = button("前两天", "recent", () => showRecent(type));
+      recent.setAttribute("aria-label", `前两天的${mealNames[type]}`);
       const reject = button("", "reject", () => rejectMeal(type));
       reject.setAttribute("aria-label", `${mealNames[type]}不喜欢，换一餐`);
       const refresh = element("span", { className: "refresh", text: "⟳" });
       refresh.setAttribute("aria-hidden", "true");
       reject.append(refresh, document.createTextNode("不喜欢"));
-      actions.append(view, reject);
+      actions.append(view, recent, reject);
       card.append(summary, details, actions);
       return card;
     });
@@ -209,7 +214,7 @@
   function setWeek(date) {
     week = date;
     day = week === currentWeek ? todayIndex : 0;
-    openWeek();
+    plan = planForWeek(date);
     renderWeek();
     renderDay();
   }
@@ -243,15 +248,45 @@
     }
     const slot = plan[day][type];
     slot.history = [...new Set([...slot.history, slot.id])];
-    const newMeal = candidates[Math.floor(Math.random() * candidates.length)];
-    slot.id = newMeal.id;
+    chooseMeal(type, candidates[Math.floor(Math.random() * candidates.length)], "reject");
+  }
+
+  function chooseMeal(type, meal, focusClass) {
+    plan[day][type].id = meal.id;
     saved.weeks ??= {};
     delete saved.weeks[week];
     saved.weeks[week] = plan;
     save();
     renderDay();
-    $(`.meal-card[data-kind="${type}"] .reject`).focus({ preventScroll: true });
-    message(`${mealNames[type]}已换成${newMeal.title}`);
+    $(`.meal-card[data-kind="${type}"] .${focusClass}`).focus({ preventScroll: true });
+    message(`${mealNames[type]}已换成${meal.title}`);
+  }
+
+  function showRecent(type) {
+    const selectedDate = week + day * dayMs;
+    $("#repeat-kicker").textContent = `换到${dayNames[day]} ${dateLabel(selectedDate)}`;
+    $("#repeat-title").textContent = `前两天的${mealNames[type]}`;
+    const otherWeek = day < 2 ? planForWeek(week - 7 * dayMs) : null;
+    const options = [1, 2].map((daysAgo) => {
+      const previousDate = selectedDate - daysAgo * dayMs;
+      const previousDay = day - daysAgo;
+      const earlierPlan = previousDay < 0 ? otherWeek : plan;
+      const index = (previousDay + 7) % 7;
+      const meal = dishes.get(earlierPlan[index][type].id);
+      const isCurrent = meal.id === plan[day][type].id;
+      const choice = button("", "outline repeat-option", () => {
+        repeat.close();
+        chooseMeal(type, meal, "recent");
+      });
+      choice.disabled = isCurrent;
+      choice.append(
+        element("span", { className: "small-text", text: `${dayNames[index]} ${dateLabel(previousDate)}${isCurrent ? " · 当前这餐" : ""}` }),
+        element("strong", { text: meal.title }),
+      );
+      return choice;
+    });
+    $("#repeat-options").replaceChildren(...options);
+    repeat.showModal();
   }
 
   function rejectMeal(type) {
@@ -379,6 +414,77 @@
     trigger.focus();
   }
 
+  function phoneSearchCenter({ longitude, latitude }) {
+    if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return "";
+    if (longitude < 72.004 || longitude > 137.8347 || latitude < 0.8293 || latitude > 55.8271) {
+      return `${longitude.toFixed(6)},${latitude.toFixed(6)}`;
+    }
+
+    // AMap's mainland China search uses GCJ-02, while the browser returns WGS84.
+    const pi = Math.PI;
+    const x = longitude - 105;
+    const y = latitude - 35;
+    const wave = (20 * Math.sin(6 * x * pi) + 20 * Math.sin(2 * x * pi)) * 2 / 3;
+    const root = Math.sqrt(Math.abs(x));
+    const north = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * root + wave
+      + (20 * Math.sin(y * pi) + 40 * Math.sin(y * pi / 3)
+        + 160 * Math.sin(y * pi / 12) + 320 * Math.sin(y * pi / 30)) * 2 / 3;
+    const east = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * root + wave
+      + (20 * Math.sin(x * pi) + 40 * Math.sin(x * pi / 3)
+        + 150 * Math.sin(x * pi / 12) + 300 * Math.sin(x * pi / 30)) * 2 / 3;
+    const radians = latitude * pi / 180;
+    const eccentricity = 0.00669342162296594323;
+    const curvature = 1 - eccentricity * Math.sin(radians) ** 2;
+    const radius = 6378245 / Math.sqrt(curvature);
+    const lat = latitude + north * 180 / (radius * (1 - eccentricity) / curvature * pi);
+    const lng = longitude + east * 180 / (radius * Math.cos(radians) * pi);
+    return `${lng.toFixed(6)},${lat.toFixed(6)}`;
+  }
+
+  function resetPhoneLocation() {
+    locationRequest = null;
+    locationFeedback = "";
+    phoneCenter = "";
+  }
+
+  function requestPhoneLocation() {
+    if (locationRequest) return;
+    const request = {};
+    locationRequest = request;
+    locationFeedback = "正在获取手机位置…";
+    renderDetail();
+
+    const finish = (center, feedback) => {
+      if (locationRequest !== request || !detail.open || detailType !== "lunch") return;
+      locationRequest = null;
+      phoneCenter = center;
+      locationFeedback = feedback;
+      renderDetail();
+      $("#phone-location").focus({ preventScroll: true });
+    };
+    if (!navigator.geolocation) {
+      finish("", "这个浏览器无法申请定位。你可以选一个常用地点。");
+      return;
+    }
+    const failures = {
+      1: "定位权限未开启。可在手机的浏览器或系统设置里允许定位，也可以选常用地点。",
+      2: "暂时无法确定位置。可以重试，或选一个常用地点。",
+      3: "定位超时。可以重试，或选一个常用地点。",
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          const center = phoneSearchCenter(coords);
+          finish(center, center ? "已使用手机定位。" : failures[2]);
+        },
+        ({ code }) => finish("", failures[code] || failures[2]),
+        { enableHighAccuracy: true, maximumAge: 60000, timeout: 12000 },
+      );
+    } catch {
+      finish("", failures[2]);
+    }
+  }
+
   function lunchContent(body, meal) {
     const place = places.find(({ id }) => id === placeId);
     body.append(element("h3", { text: "今天在哪儿吃？" }));
@@ -387,27 +493,44 @@
     options.setAttribute("aria-label", "选择午餐地点");
     options.append(...places.map((item) => {
       const option = button(item.label, "", () => {
+        resetPhoneLocation();
         placeId = item.id;
         save();
         renderDetail();
         $("[data-place='" + item.id + "']").focus({ preventScroll: true });
       });
       option.dataset.place = item.id;
-      option.setAttribute("aria-pressed", item.id === placeId);
+      option.setAttribute("aria-pressed", !phoneCenter && item.id === placeId);
       return option;
     }));
+    const phone = button(locationRequest ? "定位中…" : phoneCenter ? "更新手机定位" : "使用手机定位", "", requestPhoneLocation);
+    phone.id = "phone-location";
+    phone.disabled = Boolean(locationRequest);
+    phone.setAttribute("aria-pressed", Boolean(phoneCenter));
+    options.append(phone);
+    body.append(options);
+    if (locationFeedback) {
+      const feedback = element("p", { className: "small-text location-status", text: locationFeedback });
+      feedback.setAttribute("role", "status");
+      body.append(feedback);
+    }
     const info = element("p", { className: "small-text location-info" });
-    info.append(document.createTextNode(place.address + " "), externalLink("查看地标", place.mapUrl));
-    if (place.addressSource) info.append(document.createTextNode(" · "), externalLink("地址来源", place.addressSource));
+    if (phoneCenter) {
+      info.textContent = "点击高德搜索时，会用本次手机位置查询附近。点外卖时请在外卖 App 核对收货地址。";
+    } else {
+      info.append(document.createTextNode(place.address + " "), externalLink("查看地标", place.mapUrl));
+      if (place.addressSource) info.append(document.createTextNode(" · "), externalLink("地址来源", place.addressSource));
+    }
     const query = meal.orderQuery || meal.title;
     const map = new URL("https://uri.amap.com/search");
-    map.search = new URLSearchParams({ keyword: query, center: place.center, city: "440100", view: "list" });
+    map.search = new URLSearchParams({ keyword: query, center: phoneCenter || place.center, view: "list" });
+    if (!phoneCenter) map.searchParams.set("city", "440100");
     const links = element("div", { className: "order-links" });
     links.append(
       button("复制外卖搜索词", "primary", (event) => copy(query, event.currentTarget, "搜索词已复制")),
-      externalLink(place.searchLabel || "高德搜附近", map, "outline"),
+      externalLink(phoneCenter ? "高德搜当前位置附近" : place.searchLabel || "高德搜附近", map, "outline"),
     );
-    body.append(options, info, element("h3", { text: "外卖搜索词" }),
+    body.append(info, element("h3", { text: "外卖搜索词" }),
       element("p", { text: query }), links);
     if (meal.orderNote) body.append(element("p", { className: "callout", text: meal.orderNote }));
 
@@ -419,6 +542,7 @@
     note.append(noteLinks);
     body.append(note);
 
+    if (phoneCenter) return;
     body.append(element("h3", { text: "附近门店参考" }),
       element("p", { className: "small-text", text: "下列门店可作备选，营业、菜单和配送范围以当天平台显示为准。" }));
     for (const restaurant of place.restaurants) {
@@ -462,7 +586,12 @@
     filter.close();
     swap(filterType, candidates);
   });
-  for (const dialog of [detail, filter]) {
+  detail.addEventListener("close", () => {
+    if (!locationRequest) return;
+    locationRequest = null;
+    locationFeedback = "";
+  });
+  for (const dialog of [detail, filter, repeat]) {
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
