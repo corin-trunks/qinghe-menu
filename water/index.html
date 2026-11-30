@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8e9">
+  <meta name="description" content="云云的每日喝水打卡。喝完一升记一次，金渐层和三花猫陪你一起打卡。">
+  <title>云云喝水记</title>
+  <script src="../site-navigation.js" data-site-page="water"></script>
+  <link rel="preload" as="image" type="image/webp" href="cats.webp">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      color: #483526;
+      background: #fff8e9;
+      font-synthesis: none;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 60% 5%, #fff1d3 0%, transparent 53%), #fffaf0;
+    }
+
+    .shell { width: min(100% - 40px, 55rem); margin-inline: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 70px; }
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      color: #714b31;
+      font-weight: 650;
+      font-size: .9375rem;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .site-nav { display: flex; gap: clamp(9px, 3vw, 22px); }
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: #714b31;
+      font-size: .9375rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .site-nav a[aria-current], .site-nav a:hover, .back:hover {
+      color: #984a2c;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    .site-nav a[aria-current] { font-weight: 700; }
+    .drop {
+      display: inline-block;
+      flex: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 75% 0 75% 75%;
+      background: currentColor;
+      transform: rotate(-45deg);
+    }
+    .back .drop { color: #468da0; }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 340px;
+      aspect-ratio: 2.32;
+      overflow: hidden;
+      border: 1px solid #efdbb5;
+      border-radius: 28px;
+      background: linear-gradient(90deg, #fff1d2 1%, #fff1d2eb 19%, #fff1d221 49%, transparent 59%),
+        #fff1d2 url("cats.webp") right center / cover no-repeat;
+      box-shadow: 0 12px 34px #9361300c;
+    }
+    .hero-copy { padding: 40px clamp(28px, 6vw, 62px); }
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: #984a2c;
+      font-size: .9375rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+    }
+    .sparkle { color: #a9562d; font-size: 1.2em; line-height: 1; }
+    h1 {
+      margin: 0;
+      color: #533423;
+      font-size: clamp(2.5rem, 6.7vw, 4.15rem);
+      font-weight: 850;
+      line-height: 1.18;
+      letter-spacing: -.055em;
+    }
+    .hero-description {
+      margin: 16px 0 0;
+      color: #684b37;
+      font-size: clamp(1rem, 2.5vw, 1.125rem);
+      line-height: 1.75;
+    }
+
+    .card {
+      margin: 22px 0 36px;
+      padding: clamp(23px, 4vw, 36px);
+      border: 1px solid #f0dfca;
+      border-radius: 26px;
+      background: #fffef9;
+      box-shadow: 0 12px 30px #8454260d;
+    }
+    .card-head { display: flex; justify-content: space-between; gap: 7px 18px; flex-wrap: wrap; align-items: baseline; }
+    h2 { margin: 0; font-size: 1.375rem; line-height: 1.35; }
+    time { color: #765d4a; font-size: .9375rem; }
+    .progress {
+      display: flex;
+      min-height: 109px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 16px 0;
+      padding: 16px clamp(13px, 3vw, 24px);
+      border: 1px solid #dcecf0;
+      border-radius: 18px;
+      background: #eef7f8;
+    }
+    .amount { color: #216477; font-size: clamp(2.15rem, 5vw, 2.8rem); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .unit { color: #506c70; margin-inline-start: 5px; font-size: .975rem; font-weight: 680; white-space: nowrap; }
+    .stamps { display: flex; gap: clamp(6px, 2vw, 13px); }
+    .stamp {
+      position: relative;
+      display: grid;
+      width: clamp(34px, 10vw, 54px);
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1.5px dashed #9bbfc7;
+      border-radius: 50%;
+      background: #f8fcfc;
+      color: #a0c1c7;
+    }
+    .stamp.filled {
+      border-style: solid;
+      border-color: #d79772;
+      background: #ffead7;
+      color: #a94b2d;
+    }
+    .paw {
+      position: relative;
+      width: 62%;
+      aspect-ratio: 1;
+    }
+    .toe, .pad { position: absolute; background: currentColor; }
+    .toe { width: 22%; height: 28%; border-radius: 52% 52% 48% 48%; }
+    .toe:nth-child(1) { top: 36%; left: 4%; transform: rotate(-26deg); }
+    .toe:nth-child(2) { top: 13%; left: 26%; transform: rotate(-9deg); }
+    .toe:nth-child(3) { top: 13%; right: 26%; transform: rotate(9deg); }
+    .toe:nth-child(4) { top: 36%; right: 4%; transform: rotate(26deg); }
+    .pad { inset: 51% 23% 10%; border-radius: 56% 56% 41% 41% / 70% 70% 36% 36%; }
+    .stamp.is-stamping .paw { animation: paw-stamp 460ms cubic-bezier(.2, .75, .25, 1) both; }
+    .stamp.is-stamping::before {
+      position: absolute;
+      inset: -2px;
+      border: 2px solid #d18b55;
+      border-radius: inherit;
+      content: "";
+      animation: stamp-ring 480ms ease-out both;
+    }
+    .stamp.is-stamping::after {
+      position: absolute;
+      inset: -6px -6px auto auto;
+      color: #af5e32;
+      font-size: .85rem;
+      content: "✦";
+      animation: stamp-sparkle 480ms ease-out both;
+    }
+    @keyframes paw-stamp {
+      0% { opacity: 0; transform: translateY(-13px) rotate(-18deg) scale(1.45); }
+      38% { opacity: 1; transform: translateY(2px) scale(.84); }
+      68% { transform: translateY(-1px) rotate(6deg) scale(1.12); }
+      100% { transform: none; }
+    }
+    @keyframes stamp-ring {
+      0%, 34% { opacity: 0; transform: scale(.85); }
+      43% { opacity: .82; }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+    @keyframes stamp-sparkle {
+      0%, 35% { opacity: 0; transform: scale(.5); }
+      63% { opacity: 1; transform: translate(3px, -3px) scale(1.15); }
+      100% { opacity: 0; transform: translate(7px, -7px) scale(.9); }
+    }
+    .check-in {
+      display: flex;
+      width: 100%;
+      min-height: 57px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border: 1px solid #a74428;
+      border-radius: 15px;
+      background: #b85032;
+      color: #fff;
+      font: inherit;
+      font-size: 1.125rem;
+      font-weight: 750;
+      line-height: 1.4;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #973d24;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) { .check-in:not(:disabled):hover { background: #a74428; } }
+    .check-in:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #973d24; }
+    .check-in:disabled { border-color: #dae8e8; background: #e8f3f3; color: #305f64; cursor: default; box-shadow: none; }
+    :focus-visible { outline: 3px solid #246981; outline-offset: 4px; }
+    .feedback {
+      display: grid;
+      min-height: 49px;
+      place-items: center;
+      margin: 11px 0 0;
+      padding: 7px 9px;
+      color: #725c49;
+      text-align: center;
+      font-size: .9375rem;
+      line-height: 1.55;
+    }
+    .reward {
+      display: inline-block;
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #f7db98;
+      border-radius: 10px;
+      background: #fff4d5;
+      color: #863d25;
+      font-weight: 740;
+      animation: celebrate 270ms ease-out;
+    }
+    @keyframes celebrate { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .storage-note { margin: 2px 0 0; color: #765d4a; text-align: center; font-size: .875rem; line-height: 1.5; }
+
+    @media (max-width: 43rem) {
+      .hero {
+        min-height: 280px;
+        background: linear-gradient(90deg, #fff1d2f7 0%, #fff1d2ac 28%, transparent 74%),
+          #fff1d2 url("cats.webp") right center / cover no-repeat;
+      }
+    }
+    @media (max-width: 34rem) {
+      .shell { width: calc(100% - 28px); }
+      .topbar { min-height: 54px; }
+      .hero {
+        --art-height: calc(100% - 9.35rem);
+        display: block;
+        min-height: clamp(325px, 90vw, 420px);
+        aspect-ratio: auto;
+        border-radius: 23px;
+        background: linear-gradient(180deg, #fff1d2, #fff1d200 36px) center bottom / 100% var(--art-height) no-repeat,
+          #fff1d2 url("cats.webp") 95% bottom / auto var(--art-height) no-repeat;
+      }
+      .hero-copy { padding: 22px 21px 0; }
+      .hero-note { margin-bottom: 6px; }
+      .hero-description { margin-top: 9px; }
+      h1 { font-size: clamp(2.16rem, 9vw, 3.15rem); }
+      .card { margin-top: 15px; border-radius: 22px; padding: clamp(15px, 5vw, 23px); }
+      .progress { min-height: 86px; margin-block: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stamp.is-stamping .paw, .reward { animation: none; }
+      .stamp.is-stamping::before, .stamp.is-stamping::after { content: none; }
+    }
+  </style>
+  <script type="module">
+    const dailyLimit = 3;
+    const keyPrefix = "yunyun-water:v1:";
+    const rewardMessage = "恭喜云云喝完一升水！获得10人民币大奖！";
+    const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+    const fallbackCounts = new Map();
+    const button = document.querySelector("#check-in");
+    const buttonLabel = document.querySelector("#check-in-label");
+    const time = document.querySelector("#today");
+    const amount = document.querySelector("#amount");
+    const progress = document.querySelector("#progress");
+    const stamps = document.querySelectorAll(".stamp");
+    const feedback = document.querySelector("#feedback");
+    const storageNote = document.querySelector("#storage-note");
+    let displayedDay = "";
+    let midnightTimer;
+    let storageAvailable = true;
+
+    function localDate(date) {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function storageUnavailable() {
+      storageAvailable = false;
+      storageNote.hidden = false;
+    }
+
+    function readCount(key) {
+      if (storageAvailable) {
+        try {
+          const stored = Number(localStorage.getItem(key));
+          const count = Number.isInteger(stored) ? Math.max(0, Math.min(dailyLimit, stored)) : 0;
+          fallbackCounts.set(key, count);
+          return count;
+        } catch {
+          storageUnavailable();
+        }
+      }
+      return fallbackCounts.get(key) ?? 0;
+    }
+
+    function saveCount(key, count) {
+      fallbackCounts.set(key, count);
+      if (storageAvailable) {
+        try {
+          localStorage.setItem(key, String(count));
+        } catch {
+          storageUnavailable();
+        }
+      }
+    }
+
+    function render(count, earnedReward = false) {
+      const complete = count === dailyLimit;
+      amount.textContent = count;
+      progress.setAttribute("aria-valuenow", count);
+      progress.setAttribute("aria-valuetext", `已打卡 ${count} 升，每天最多 3 升`);
+      stamps.forEach((stamp, index) => {
+        stamp.classList.toggle("filled", index < count);
+        if (index >= count) stamp.classList.remove("is-stamping");
+      });
+      button.disabled = complete;
+      buttonLabel.textContent = complete ? "今日已打卡 3 升" : "喝完 1 升，打卡";
+      if (earnedReward) {
+        stamps[count - 1].classList.add("is-stamping");
+        const reward = document.createElement("span");
+        reward.className = "reward";
+        reward.textContent = rewardMessage;
+        feedback.replaceChildren(reward);
+      } else if (!feedback.querySelector(".reward")) {
+        feedback.textContent = complete ? "今日打卡完成，猫猫明天再来陪你！" : "喝完一升，就来盖一个猫爪章。";
+      }
+    }
+
+    function showDate(now, day) {
+      if (displayedDay === day) return;
+      displayedDay = day;
+      time.dateTime = day;
+      time.textContent = dateFormat.format(now);
+      feedback.replaceChildren();
+    }
+
+    function refresh() {
+      const now = new Date();
+      const day = localDate(now);
+      showDate(now, day);
+      render(readCount(keyPrefix + day));
+      clearTimeout(midnightTimer);
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      midnightTimer = setTimeout(refresh, nextMidnight - now + 30);
+    }
+
+    function checkIn() {
+      const now = new Date();
+      const day = localDate(now);
+      showDate(now, day);
+      const key = keyPrefix + day;
+      const count = readCount(key);
+      if (count >= dailyLimit) {
+        render(count);
+        return;
+      }
+      saveCount(key, count + 1);
+      render(count + 1, true);
+    }
+
+    button.addEventListener("click", () => {
+      if (navigator.locks && storageAvailable) {
+        navigator.locks.request(keyPrefix, checkIn).catch(checkIn);
+      } else {
+        checkIn();
+      }
+    });
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", (event) => {
+      if (event.key === null || event.key.startsWith(keyPrefix)) refresh();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh();
+    });
+    refresh();
+  </script>
+</head>
+<body>
+  <header class="shell topbar" id="water">
+    <a class="back" href="../#food" aria-label="回云云食记"><span class="drop" aria-hidden="true"></span>云云食记</a>
+    <nav class="site-nav" aria-label="页面导航">
+      <a href="../#plan">一周菜单</a>
+      <a href="#water" aria-current="page">喝水记</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-note"><span class="sparkle" aria-hidden="true">✦</span> 猫猫来提醒</p>
+        <h1 id="hero-title">云云喝水记</h1>
+        <p class="hero-description">喵～云云，先喝几口水吧！<br>金渐层和三花猫陪你打卡。</p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="check-in-title">
+      <div class="card-head">
+        <h2 id="check-in-title">今日喝水</h2>
+        <time id="today"></time>
+      </div>
+      <div class="progress" id="progress" role="progressbar" aria-labelledby="check-in-title" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+        <div aria-hidden="true"><span class="amount" id="amount">0</span><span class="unit">/ 3 升</span></div>
+        <div class="stamps" aria-hidden="true">
+          <span class="stamp"><span class="paw"><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="pad"></i></span></span>
+          <span class="stamp"><span class="paw"><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="pad"></i></span></span>
+          <span class="stamp"><span class="paw"><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="pad"></i></span></span>
+        </div>
+      </div>
+      <button class="check-in" id="check-in" type="button" disabled>
+        <span class="drop" aria-hidden="true"></span><span id="check-in-label">喝完 1 升，打卡</span>
+      </button>
+      <p class="feedback" id="feedback" role="status" aria-atomic="true">喝完一升，就来盖一个猫爪章。</p>
+      <p class="storage-note" id="storage-note" hidden>浏览器无法保存记录，请在此页面查看本次进度。</p>
+      <noscript><p class="storage-note">请启用 JavaScript 后打卡。</p></noscript>
+    </section>
+  </main>
+</body>
+</html>
