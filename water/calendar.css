@@ -95,8 +95,15 @@
 }
 
 .calendar-recorded {
-  border-color: var(--rose-line);
-  background: var(--rose-wash);
+  border-color: var(--rose-line-strong);
+  background: var(--stamp-pressed);
+  color: var(--rose-button-ink);
+}
+
+.calendar-missed {
+  border-color: #e9e5e8;
+  background: #f4f2f3;
+  color: #70686e;
 }
 
 .calendar-today { border-color: var(--rose-edge); }
@@ -123,6 +130,8 @@
   color: var(--rose-ink);
   font-weight: 710;
 }
+
+.calendar-missed .calendar-day-count { color: inherit; }
 
 .calendar-reward {
   display: grid;
@@ -261,4 +270,9 @@
 
 @media (max-width: 34rem) {
   .calendar-panel { margin-top: 15px; border-radius: 22px; }
+}
+
+@media (max-width: 19rem) {
+  .calendar-panel { padding-inline: 8px; }
+  .calendar-pending .calendar-day-count { font-size: .625rem; }
 }

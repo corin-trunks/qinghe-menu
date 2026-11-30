@@ -12,7 +12,7 @@ function dateKey(date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function mountCalendar(container, { readRecords, onRedeem }) {
+export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
   container.innerHTML = `
     <div class="calendar-header">
       <h2>喝水日历</h2>
@@ -85,7 +85,7 @@ export function mountCalendar(container, { readRecords, onRedeem }) {
   const preview = dialog.querySelector(".calendar-redeem-preview");
   const cancel = dialog.querySelector(".calendar-redeem-cancel");
   const confirm = dialog.querySelector(".calendar-redeem-confirm");
-  let currentMonth = monthStart(new Date());
+  let currentMonth = monthStart(new Date(`${readToday()}T12:00:00`));
   let selectedMonth = currentMonth;
   const reward = { available: 0, redeemStatus: "", pending: false };
 
@@ -128,17 +128,17 @@ export function mountCalendar(container, { readRecords, onRedeem }) {
 
       const key = dateKey(new Date(year, monthIndex, dayNumber));
       const count = records.get(key) ?? 0;
+      const dayStatus = count > 0 ? "recorded" : key < today ? "missed" : "pending";
       const day = document.createElement("span");
       const dayCount = document.createElement("span");
-      cell.className = "calendar-day";
+      cell.className = `calendar-day calendar-${dayStatus}`;
       cell.dataset.date = key;
-      cell.classList.toggle("calendar-recorded", count > 0);
       cell.classList.toggle("calendar-today", key === today);
       day.className = "calendar-day-number";
       day.textContent = dayNumber;
       if (key === today) day.setAttribute("aria-current", "date");
       dayCount.className = "calendar-day-count";
-      dayCount.textContent = `${count} 次`;
+      dayCount.textContent = dayStatus === "pending" ? "待打卡" : `${count} 次`;
       cell.append(day, dayCount);
     }
 
@@ -148,8 +148,8 @@ export function mountCalendar(container, { readRecords, onRedeem }) {
   function refresh(nextReward) {
     Object.assign(reward, nextReward);
 
-    const now = new Date();
-    const latestMonth = monthStart(now);
+    const today = readToday();
+    const latestMonth = monthStart(new Date(`${today}T12:00:00`));
     if (selectedMonth.getTime() === currentMonth.getTime()) selectedMonth = latestMonth;
     currentMonth = latestMonth;
 
@@ -162,7 +162,7 @@ export function mountCalendar(container, { readRecords, onRedeem }) {
     let total = 0;
     for (const count of records.values()) total += count;
     totalCount.textContent = numberFormat.format(total);
-    renderDates(records, dateKey(now));
+    renderDates(records, today);
 
     available.textContent = numberFormat.format(reward.available);
     redeem.disabled = reward.pending || redeemableStamps() < 1;

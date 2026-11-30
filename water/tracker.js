@@ -1,4 +1,4 @@
-import { mountCalendar } from "./calendar.js";
+import { mountCalendar } from "./calendar.js?v=2";
 import { createRewardsClient, readLegacyRecords } from "./rewards.js";
 
 const dailyLimit = 3;
@@ -30,6 +30,7 @@ let midnightTimer;
 
 const calendar = mountCalendar(document.querySelector("#water-calendar"), {
   readRecords: () => records,
+  readToday: todayKey,
   onRedeem: requestRedemption,
 });
 
@@ -37,6 +38,10 @@ function localDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function todayKey() {
+  return state?.day ?? localDate(new Date());
 }
 
 function calendarMessage() {
@@ -50,7 +55,7 @@ function calendarMessage() {
 }
 
 function render({ earnedReward = false } = {}) {
-  const day = state?.day ?? localDate(new Date());
+  const day = todayKey();
   if (displayedDay !== day) {
     displayedDay = day;
     time.dateTime = day;
