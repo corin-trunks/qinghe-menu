@@ -45,7 +45,7 @@ function calendarMessage() {
   if (claim?.status === "pending") return `已提交 ${claim.count} 个章（${claim.amount} 元）的申请，等待兑奖。`;
   if (claim?.status === "paid") return `上次已兑 ${claim.count} 个章（${claim.amount} 元）。`;
   if (claim?.status === "declined") return "上次申请未通过，印章已退回余额。";
-  if (state?.legacyCount) return "早期本机记录已计入日历。兑换余额从联网打卡起计算。";
+  if (state?.legacyCount) return "已找回这个浏览器里的早期打卡记录。";
   return "";
 }
 
