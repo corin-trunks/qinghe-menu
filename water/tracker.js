@@ -1,10 +1,19 @@
 import { mountCalendar } from "./calendar.js?v=2";
-import { createRewardsClient, readLegacyRecords } from "./rewards.js";
+import { mountAccount } from "./account.js";
+import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=2";
 
 const dailyLimit = 3;
 const rewardPerStamp = 10;
 const rewardMessage = "恭喜云云喝完一升水！获得10人民币大奖！";
 const instructions = "喝完一升，就来盖一个猫爪章。";
+const accountErrors = {
+  invalid_credentials: "用户名或密码不正确。",
+  invalid_username: "用户名须为 2–24 个字符，可以使用文字、数字、下划线或短横线。",
+  invalid_password: "密码须为 8–128 个字符。",
+  username_taken: "这个用户名已被注册。如果是你的账号，请直接登录。",
+  guest_linked: "这个浏览器里的旧记录已经绑定过账号。请登录原账号后查看。",
+  rate_limited: "尝试次数较多，请稍后重试。",
+};
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
 const button = document.querySelector("#check-in");
 const buttonLabel = document.querySelector("#check-in-label");
@@ -13,12 +22,19 @@ const amount = document.querySelector("#amount");
 const progress = document.querySelector("#progress");
 const stamps = document.querySelectorAll(".stamp");
 const feedback = document.querySelector("#feedback");
+const syncLoading = document.querySelector("#sync-loading");
 const syncError = document.querySelector("#sync-error");
+const syncErrorMessage = document.querySelector("#sync-error-message");
 const retryButton = document.querySelector("#retry-sync");
 const storageNote = document.querySelector("#storage-note");
 const legacy = readLegacyRecords();
 const client = createRewardsClient(legacy, { onStorageUnavailable: () => { storageNote.hidden = false; } });
-const changes = "BroadcastChannel" in window ? new BroadcastChannel("yunyun-water-records") : null;
+let changes;
+try {
+  if (typeof BroadcastChannel === "function") changes = new BroadcastChannel("yunyun-water-records");
+} catch {
+  // This browser can still refresh when the page becomes active.
+}
 let records = new Map(legacy);
 let state;
 let displayedDay;
@@ -32,6 +48,12 @@ const calendar = mountCalendar(document.querySelector("#water-calendar"), {
   readRecords: () => records,
   readToday: todayKey,
   onRedeem: requestRedemption,
+});
+const accountPanel = mountAccount(document.querySelector("#water-account"), {
+  readAccount: client.readAccount,
+  onLogin: (username, password) => changeAccount(() => client.login(username, password)),
+  onRegister: (username, password) => changeAccount(() => client.register(username, password)),
+  onLogout: () => changeAccount(client.logout),
 });
 
 function localDate(date) {
@@ -88,6 +110,7 @@ function render({ earnedReward = false } = {}) {
     redeemStatus: calendarMessage(),
     pending: redeeming,
   });
+  accountPanel.refresh();
 }
 
 function updateState(next, options) {
@@ -97,19 +120,58 @@ function updateState(next, options) {
   render(options);
 }
 
+function runOperation(operation) {
+  const result = operationQueue.then(operation);
+  operationQueue = result.catch(() => {});
+  return result;
+}
+
+function clearPreviousAccount() {
+  state = undefined;
+  records = new Map();
+  displayedDay = undefined;
+  redemptionError = "";
+  render();
+}
+
+function reportSyncError(error) {
+  if (error?.code === "session_expired" || error?.code === "guest_linked") {
+    clearPreviousAccount();
+    refresh();
+    return;
+  }
+  syncErrorMessage.textContent = "暂时连不上打卡服务。";
+  syncError.hidden = false;
+}
+
 function enqueue(operation) {
-  operationQueue = operationQueue.then(operation).catch(() => {
-    syncError.hidden = false;
+  void runOperation(operation).catch(reportSyncError);
+}
+
+function changeAccount(operation) {
+  return runOperation(async () => {
+    try {
+      await operation();
+    } catch (error) {
+      throw new Error(accountErrors[error?.code] ?? "暂时连不上账号服务，请稍后重试。");
+    }
+    clearPreviousAccount();
+    refresh();
   });
 }
 
 function refresh() {
   if (refreshing) return;
   refreshing = true;
+  if (!state) {
+    syncLoading.hidden = false;
+    syncError.hidden = true;
+  }
   enqueue(async () => {
     try {
       updateState(await client.state());
     } finally {
+      syncLoading.hidden = true;
       refreshing = false;
     }
   });
@@ -165,6 +227,16 @@ retryButton.addEventListener("click", () => {
   refresh();
 });
 changes?.addEventListener("message", refresh);
+window.addEventListener("storage", (event) => {
+  if (event.key === accountStorageKey || event.key === null) {
+    enqueue(async () => {
+      if (client.syncAccount()) {
+        clearPreviousAccount();
+        updateState(await client.state());
+      }
+    });
+  }
+});
 window.addEventListener("pageshow", refreshOnReturn);
 window.addEventListener("focus", refreshOnReturn);
 window.addEventListener("online", refresh);
