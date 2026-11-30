@@ -6,8 +6,15 @@
   <meta name="theme-color" content="#e8eff1">
   <meta name="description" content="一周三餐搭配。广州午餐外食，带盒马买菜搜索词的家常晚餐，支持随机换餐和按口味、菜系换餐。">
   <title>云云的一日三餐推荐</title>
+  <script src="site-navigation.js" data-site-page="food"></script>
   <link rel="preload" as="image" type="image/webp" href="rain-landscape.webp">
   <link rel="stylesheet" href="styles.css?v=2">
+  <style>
+    @media (max-width: 390px) {
+      .topbar-inner { flex-wrap: wrap; gap: 3px; padding-top: 7px; }
+      .topbar nav { flex: 1 0 100%; min-height: 36px; justify-content: space-between; }
+    }
+  </style>
   <script src="daytime.js" defer></script>
   <script src="dinner.js" defer></script>
   <script src="breakfast-cuisines.js" defer></script>
@@ -17,13 +24,14 @@
   <script src="app.js?v=2" defer></script>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="food">
     <div class="wrap topbar-inner">
       <a href="#top" class="brand" aria-label="云云食记，返回顶部"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>云云食记</span></a>
       <nav aria-label="页面导航">
         <a href="#plan" class="nav-active">一周菜单</a>
         <button type="button" data-open="lunch">附近午餐</button>
         <button type="button" data-open="dinner">晚餐做法</button>
+        <a href="water/#water">喝水记</a>
       </nav>
     </div>
   </header>
