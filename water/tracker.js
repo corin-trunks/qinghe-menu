@@ -1,5 +1,5 @@
 import { mountCalendar } from "./calendar.js?v=2";
-import { mountAccount } from "./account.js";
+import { mountAccount } from "./account.js?v=2";
 import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=2";
 
 const dailyLimit = 3;
@@ -9,7 +9,7 @@ const instructions = "喝完一升，就来盖一个猫爪章。";
 const accountErrors = {
   invalid_credentials: "用户名或密码不正确。",
   invalid_username: "用户名须为 2–24 个字符，可以使用文字、数字、下划线或短横线。",
-  invalid_password: "密码须为 8–128 个字符。",
+  invalid_password: "请检查密码长度后重试。",
   username_taken: "这个用户名已被注册。如果是你的账号，请直接登录。",
   guest_linked: "这个浏览器里的旧记录已经绑定过账号。请登录原账号后查看。",
   rate_limited: "尝试次数较多，请稍后重试。",

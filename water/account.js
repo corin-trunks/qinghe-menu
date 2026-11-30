@@ -1,4 +1,7 @@
 const lastUsernameKey = "yunyun-water:last-username";
+const registrationPasswordMin = 8;
+const registrationPasswordMax = 20;
+const registrationPasswordHint = `密码长度为 ${registrationPasswordMin}–${registrationPasswordMax} 个字符。`;
 
 const modeLabels = {
   login: { heading: "登录打卡账号", submit: "登录", passwordAutocomplete: "current-password" },
@@ -35,7 +38,7 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
           <input id="water-account-password" name="password" type="password" autocomplete="current-password" required>
         </label>
       </div>
-      <p class="water-account-hint" id="water-account-password-hint" hidden>密码长度为 8–128 个字符。</p>
+      <p class="water-account-hint" id="water-account-password-hint" hidden>${registrationPasswordHint}</p>
       <button class="water-account-primary" type="submit" data-account-submit></button>
     </form>
     <p class="water-account-error" data-account-error role="alert" hidden></p>
@@ -154,8 +157,8 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
     const providedPassword = password.value;
     if (mode === "register") {
       const length = Array.from(providedPassword).length;
-      if (length < 8 || length > 128) {
-        showError("密码长度须为 8–128 个字符。");
+      if (length < registrationPasswordMin || length > registrationPasswordMax) {
+        showError(registrationPasswordHint);
         password.focus();
         return;
       }
