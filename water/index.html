@@ -3,32 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff0f6">
+  <meta name="theme-color" content="#fff4f7">
   <meta name="description" content="云云的每日喝水打卡。喝完一升记一次，金渐层和三花猫陪你一起打卡。">
   <title>云云喝水记</title>
   <script src="../site-navigation.js" data-site-page="water"></script>
   <link rel="preload" as="image" type="image/webp" href="cats.webp">
-  <link rel="stylesheet" href="calendar.css?v=2">
+  <link rel="stylesheet" href="calendar.css?v=3">
   <style>
     :root {
-      --ink: #542b40;
-      --muted: #795366;
-      --rose-ink: #952c59;
-      --rose-button: #b83269;
-      --rose-button-hover: #a32a5b;
-      --rose-edge: #9c2856;
-      --rose-focus: #9e3061;
-      --card-surface: #fffcfe;
-      --rose-soft: #fff3f8;
-      --rose-wash: #ffedf5;
-      --rose-line: #efd2df;
-      --rose-line-strong: #df8eb1;
-      --rose-muted: #f8eaf0;
-      --card-shadow: 0 12px 30px #8928540d;
+      --ink: #51373d;
+      --muted: #76565e;
+      --rose-ink: #794257;
+      --rose-button: #ffb9ce;
+      --rose-button-hover: #ffabc3;
+      --rose-button-ink: #5f2d42;
+      --rose-edge: #ed91ad;
+      --rose-focus: #a84c6f;
+      --card-surface: #fffdfd;
+      --rose-soft: #fff6f8;
+      --rose-wash: #fff0f4;
+      --rose-line: #f2d5df;
+      --rose-line-strong: #eba7be;
+      --rose-muted: #f9edf1;
+      --paw-pink: #ce5d89;
+      --stamp-paper: #fffbfc;
+      --stamp-pressed: #ffe1eb;
+      --card-shadow: 0 12px 30px #9d4d6710;
       color-scheme: light;
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       color: var(--ink);
-      background: #fff0f6;
+      background: #fff4f7;
       font-synthesis: none;
     }
 
@@ -37,7 +41,7 @@
       min-width: 0;
       min-height: 100vh;
       margin: 0;
-      background: radial-gradient(ellipse at 60% 5%, #ffe3ef 0%, transparent 54%), #fff7fa;
+      background: radial-gradient(ellipse at 60% 3%, #ffe5ed 0%, transparent 56%), #fff9fa;
     }
 
     .shell { width: min(100% - 40px, 55rem); margin-inline: auto; }
@@ -76,7 +80,7 @@
       background: currentColor;
       transform: rotate(-45deg);
     }
-    .site-brand .drop { color: #cf4c85; }
+    .site-brand .drop { color: var(--paw-pink); }
 
     .hero {
       display: flex;
@@ -87,7 +91,7 @@
       overflow: hidden;
       border: 1px solid var(--rose-line);
       border-radius: 28px;
-      background: linear-gradient(90deg, #ffe9f3 1%, #ffe9f3ed 21%, #ffd9eb70 46%, #f19ac128 64%),
+      background: linear-gradient(90deg, #ffe7ef 1%, #ffe7eff5 21%, #ffe2eb80 46%, #ffc6d83d 70%),
         var(--rose-wash) url("cats.webp") right center / cover no-repeat;
       box-shadow: var(--card-shadow);
     }
@@ -102,7 +106,7 @@
       font-weight: 700;
       letter-spacing: .09em;
     }
-    .sparkle { color: #be3c74; font-size: 1.2em; line-height: 1; }
+    .sparkle { color: var(--paw-pink); font-size: 1.2em; line-height: 1; }
     h1 {
       margin: 0;
       color: var(--ink);
@@ -113,7 +117,7 @@
     }
     .hero-description {
       margin: 16px 0 0;
-      color: #6d4358;
+      color: var(--muted);
       font-size: clamp(1rem, 2.5vw, 1.125rem);
       line-height: 1.75;
     }
@@ -150,15 +154,15 @@
       width: clamp(34px, 10vw, 54px);
       aspect-ratio: 1;
       place-items: center;
-      border: 1.5px dashed #ca82a4;
+      border: 1.5px dashed #d593ac;
       border-radius: 50%;
-      background: #fff9fc;
-      color: #c33775;
+      background: var(--stamp-paper);
+      color: var(--paw-pink);
     }
     .stamp.filled {
       border-style: solid;
       border-color: var(--rose-line-strong);
-      background: #ffdaeb;
+      background: var(--stamp-pressed);
     }
     .paw {
       position: relative;
@@ -179,7 +183,7 @@
     .stamp.is-stamping::before {
       position: absolute;
       inset: -2px;
-      border: 2px solid #d9689b;
+      border: 2px solid var(--rose-edge);
       border-radius: inherit;
       content: "";
       animation: stamp-ring var(--stamp-duration) ease-out both;
@@ -187,16 +191,16 @@
     .stamp.is-stamping::after {
       position: absolute;
       inset: -6px -6px auto auto;
-      color: #b63f75;
+      color: var(--paw-pink);
       font-size: .85rem;
       content: "✦";
       animation: stamp-sparkle var(--stamp-duration) ease-out both;
     }
     @keyframes stamp-press {
-      0% { transform: none; background: #fff9fc; }
+      0% { transform: none; background: var(--stamp-paper); }
       38% { transform: translateY(-4px) scale(1.08); }
       65% { transform: translateY(1px) scale(.91); }
-      100% { transform: none; background: #ffdaeb; }
+      100% { transform: none; background: var(--stamp-pressed); }
     }
     @keyframes paw-reveal { from { opacity: 0; } to { opacity: 1; } }
     @keyframes stamp-ring {
@@ -220,7 +224,7 @@
       border: 1px solid var(--rose-edge);
       border-radius: 18px;
       background: var(--rose-button);
-      color: #fff;
+      color: var(--rose-button-ink);
       font: inherit;
       font-size: 1.125rem;
       font-weight: 750;
@@ -250,7 +254,7 @@
       padding: 7px 10px;
       border: 1px solid var(--rose-line);
       border-radius: 10px;
-      background: #ffe4f0;
+      background: var(--stamp-pressed);
       color: var(--rose-ink);
       font-weight: 740;
       animation: celebrate 270ms ease-out;
@@ -263,7 +267,7 @@
     @media (max-width: 43rem) {
       .hero {
         min-height: 280px;
-        background: linear-gradient(90deg, #ffe9f3f7 0%, #ffe4f0d9 28%, #f19ac128 74%),
+        background: linear-gradient(90deg, #ffe7eff7 0%, #ffe7efdc 28%, #ffc6d83d 74%),
           var(--rose-wash) url("cats.webp") right center / cover no-repeat;
       }
     }
@@ -276,7 +280,7 @@
         min-height: clamp(325px, 90vw, 420px);
         aspect-ratio: auto;
         border-radius: 23px;
-        background: linear-gradient(180deg, var(--rose-wash), #f3a2c52b 54px) center bottom / 100% var(--art-height) no-repeat,
+        background: linear-gradient(180deg, var(--rose-wash), #ffc6d838 54px) center bottom / 100% var(--art-height) no-repeat,
           var(--rose-wash) url("cats.webp") 95% bottom / auto var(--art-height) no-repeat;
       }
       .hero-copy { padding: 22px 21px 0; }

@@ -87,9 +87,9 @@
 .calendar-day {
   height: clamp(43px, 9vw, 63px);
   padding: 3px 0;
-  border: 1px solid #f5e2eb;
+  border: 1px solid #f7e5eb;
   border-radius: 9px;
-  background: #fff9fc;
+  background: var(--stamp-paper);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -99,7 +99,7 @@
   background: var(--rose-wash);
 }
 
-.calendar-today { border-color: #c64c82; }
+.calendar-today { border-color: var(--rose-edge); }
 
 .calendar-day-number,
 .calendar-day-count {
@@ -157,10 +157,10 @@
 .calendar-redeem-cancel {
   min-height: 44px;
   padding: 7px 12px;
-  border: 1px solid var(--rose-button-hover);
+  border: 1px solid var(--rose-edge);
   border-radius: 11px;
   background: var(--rose-button);
-  color: #fff;
+  color: var(--rose-button-ink);
   font: inherit;
   font-size: .875rem;
   font-weight: 750;
@@ -194,10 +194,10 @@
   border-radius: 21px;
   background: var(--card-surface);
   color: var(--ink);
-  box-shadow: 0 18px 64px #7226443d;
+  box-shadow: 0 18px 64px #7c3d4c34;
 }
 
-.calendar-redeem-dialog::backdrop { background: #45203473; }
+.calendar-redeem-dialog::backdrop { background: #50333d66; }
 
 .calendar-redeem-form h3 {
   margin: 0 0 17px;
@@ -253,8 +253,8 @@
 }
 
 @media (hover: hover) {
-  .calendar-month-button:not([aria-disabled="true"]):hover { background: #ffe0ee; }
-  .calendar-redeem-cancel:hover { background: #ffe0ee; }
+  .calendar-month-button:not([aria-disabled="true"]):hover { background: var(--stamp-pressed); }
+  .calendar-redeem-cancel:hover { background: var(--stamp-pressed); }
   .calendar-redeem:not(:disabled):hover,
   .calendar-redeem-confirm:not(:disabled):hover { background: var(--rose-button-hover); }
 }
