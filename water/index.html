@@ -3,18 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8e9">
+  <meta name="theme-color" content="#fff0f6">
   <meta name="description" content="云云的每日喝水打卡。喝完一升记一次，金渐层和三花猫陪你一起打卡。">
   <title>云云喝水记</title>
   <script src="../site-navigation.js" data-site-page="water"></script>
   <link rel="preload" as="image" type="image/webp" href="cats.webp">
-  <link rel="stylesheet" href="calendar.css">
+  <link rel="stylesheet" href="calendar.css?v=2">
   <style>
     :root {
+      --ink: #542b40;
+      --muted: #795366;
+      --rose-ink: #952c59;
+      --rose-button: #b83269;
+      --rose-button-hover: #a32a5b;
+      --rose-edge: #9c2856;
+      --rose-focus: #9e3061;
+      --card-surface: #fffcfe;
+      --rose-soft: #fff3f8;
+      --rose-wash: #ffedf5;
+      --rose-line: #efd2df;
+      --rose-line-strong: #df8eb1;
+      --rose-muted: #f8eaf0;
+      --card-shadow: 0 12px 30px #8928540d;
       color-scheme: light;
       font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-      color: #483526;
-      background: #fff8e9;
+      color: var(--ink);
+      background: #fff0f6;
       font-synthesis: none;
     }
 
@@ -23,7 +37,7 @@
       min-width: 0;
       min-height: 100vh;
       margin: 0;
-      background: radial-gradient(ellipse at 60% 5%, #fff1d3 0%, transparent 53%), #fffaf0;
+      background: radial-gradient(ellipse at 60% 5%, #ffe3ef 0%, transparent 54%), #fff7fa;
     }
 
     .shell { width: min(100% - 40px, 55rem); margin-inline: auto; }
@@ -32,7 +46,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      color: #714b31;
+      color: var(--ink);
       font-weight: 650;
       font-size: .9375rem;
       white-space: nowrap;
@@ -42,13 +56,13 @@
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      color: #714b31;
+      color: var(--muted);
       font-size: .9375rem;
       text-decoration: none;
       white-space: nowrap;
     }
     .site-nav a[aria-current], .site-nav a:hover {
-      color: #984a2c;
+      color: var(--rose-ink);
       text-decoration: underline;
       text-underline-offset: 5px;
     }
@@ -62,7 +76,7 @@
       background: currentColor;
       transform: rotate(-45deg);
     }
-    .site-brand .drop { color: #468da0; }
+    .site-brand .drop { color: #cf4c85; }
 
     .hero {
       display: flex;
@@ -71,11 +85,11 @@
       min-height: 340px;
       aspect-ratio: 2.32;
       overflow: hidden;
-      border: 1px solid #efdbb5;
+      border: 1px solid var(--rose-line);
       border-radius: 28px;
-      background: linear-gradient(90deg, #fff1d2 1%, #fff1d2eb 19%, #fff1d221 49%, transparent 59%),
-        #fff1d2 url("cats.webp") right center / cover no-repeat;
-      box-shadow: 0 12px 34px #9361300c;
+      background: linear-gradient(90deg, #ffe9f3 1%, #ffe9f3ed 21%, #ffd9eb70 46%, #f19ac128 64%),
+        var(--rose-wash) url("cats.webp") right center / cover no-repeat;
+      box-shadow: var(--card-shadow);
     }
     .hero-copy { padding: 40px clamp(28px, 6vw, 62px); }
     .hero-note {
@@ -83,15 +97,15 @@
       align-items: center;
       gap: 8px;
       margin: 0 0 10px;
-      color: #984a2c;
+      color: var(--rose-ink);
       font-size: .9375rem;
       font-weight: 700;
       letter-spacing: .09em;
     }
-    .sparkle { color: #a9562d; font-size: 1.2em; line-height: 1; }
+    .sparkle { color: #be3c74; font-size: 1.2em; line-height: 1; }
     h1 {
       margin: 0;
-      color: #533423;
+      color: var(--ink);
       font-size: clamp(2.5rem, 6.7vw, 4.15rem);
       font-weight: 850;
       line-height: 1.18;
@@ -99,7 +113,7 @@
     }
     .hero-description {
       margin: 16px 0 0;
-      color: #684b37;
+      color: #6d4358;
       font-size: clamp(1rem, 2.5vw, 1.125rem);
       line-height: 1.75;
     }
@@ -107,14 +121,14 @@
     .card {
       margin: 22px 0 36px;
       padding: clamp(23px, 4vw, 36px);
-      border: 1px solid #f0dfca;
+      border: 1px solid var(--rose-line);
       border-radius: 26px;
-      background: #fffef9;
-      box-shadow: 0 12px 30px #8454260d;
+      background: var(--card-surface);
+      box-shadow: var(--card-shadow);
     }
     .card-head { display: flex; justify-content: space-between; gap: 7px 18px; flex-wrap: wrap; align-items: baseline; }
     h2 { margin: 0; font-size: 1.375rem; line-height: 1.35; }
-    time { color: #765d4a; font-size: .9375rem; }
+    time { color: var(--muted); font-size: .9375rem; }
     .progress {
       display: flex;
       min-height: 109px;
@@ -123,12 +137,12 @@
       gap: 14px;
       margin: 16px 0;
       padding: 16px clamp(13px, 3vw, 24px);
-      border: 1px solid #dcecf0;
+      border: 1px solid var(--rose-line);
       border-radius: 18px;
-      background: #eef7f8;
+      background: var(--rose-wash);
     }
-    .amount { color: #216477; font-size: clamp(2.15rem, 5vw, 2.8rem); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .unit { color: #506c70; margin-inline-start: 5px; font-size: .975rem; font-weight: 680; white-space: nowrap; }
+    .amount { color: var(--rose-ink); font-size: clamp(2.15rem, 5vw, 2.8rem); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .unit { color: var(--muted); margin-inline-start: 5px; font-size: .975rem; font-weight: 680; white-space: nowrap; }
     .stamps { display: flex; gap: clamp(6px, 2vw, 13px); }
     .stamp {
       position: relative;
@@ -136,22 +150,23 @@
       width: clamp(34px, 10vw, 54px);
       aspect-ratio: 1;
       place-items: center;
-      border: 1.5px dashed #9bbfc7;
+      border: 1.5px dashed #ca82a4;
       border-radius: 50%;
-      background: #f8fcfc;
-      color: #a0c1c7;
+      background: #fff9fc;
+      color: #c33775;
     }
     .stamp.filled {
       border-style: solid;
-      border-color: #d79772;
-      background: #ffead7;
-      color: #a94b2d;
+      border-color: var(--rose-line-strong);
+      background: #ffdaeb;
     }
     .paw {
       position: relative;
       width: 62%;
       aspect-ratio: 1;
+      visibility: hidden;
     }
+    .stamp.filled .paw { visibility: visible; }
     .toe, .pad { position: absolute; background: currentColor; }
     .toe { width: 22%; height: 28%; border-radius: 52% 52% 48% 48%; }
     .toe:nth-child(1) { top: 36%; left: 4%; transform: rotate(-26deg); }
@@ -159,29 +174,31 @@
     .toe:nth-child(3) { top: 13%; right: 26%; transform: rotate(9deg); }
     .toe:nth-child(4) { top: 36%; right: 4%; transform: rotate(26deg); }
     .pad { inset: 51% 23% 10%; border-radius: 56% 56% 41% 41% / 70% 70% 36% 36%; }
-    .stamp.is-stamping .paw { animation: paw-stamp 460ms cubic-bezier(.2, .75, .25, 1) both; }
+    .stamp.is-stamping { --stamp-duration: 440ms; animation: stamp-press var(--stamp-duration) ease-out both; }
+    .stamp.is-stamping .paw { animation: paw-reveal var(--stamp-duration) step-end both; }
     .stamp.is-stamping::before {
       position: absolute;
       inset: -2px;
-      border: 2px solid #d18b55;
+      border: 2px solid #d9689b;
       border-radius: inherit;
       content: "";
-      animation: stamp-ring 480ms ease-out both;
+      animation: stamp-ring var(--stamp-duration) ease-out both;
     }
     .stamp.is-stamping::after {
       position: absolute;
       inset: -6px -6px auto auto;
-      color: #af5e32;
+      color: #b63f75;
       font-size: .85rem;
       content: "✦";
-      animation: stamp-sparkle 480ms ease-out both;
+      animation: stamp-sparkle var(--stamp-duration) ease-out both;
     }
-    @keyframes paw-stamp {
-      0% { opacity: 0; transform: translateY(-13px) rotate(-18deg) scale(1.45); }
-      38% { opacity: 1; transform: translateY(2px) scale(.84); }
-      68% { transform: translateY(-1px) rotate(6deg) scale(1.12); }
-      100% { transform: none; }
+    @keyframes stamp-press {
+      0% { transform: none; background: #fff9fc; }
+      38% { transform: translateY(-4px) scale(1.08); }
+      65% { transform: translateY(1px) scale(.91); }
+      100% { transform: none; background: #ffdaeb; }
     }
+    @keyframes paw-reveal { from { opacity: 0; } to { opacity: 1; } }
     @keyframes stamp-ring {
       0%, 34% { opacity: 0; transform: scale(.85); }
       43% { opacity: .82; }
@@ -200,29 +217,29 @@
       justify-content: center;
       gap: 12px;
       padding: 10px 16px;
-      border: 1px solid #a74428;
-      border-radius: 15px;
-      background: #b85032;
+      border: 1px solid var(--rose-edge);
+      border-radius: 18px;
+      background: var(--rose-button);
       color: #fff;
       font: inherit;
       font-size: 1.125rem;
       font-weight: 750;
       line-height: 1.4;
       cursor: pointer;
-      box-shadow: 0 3px 0 #973d24;
+      box-shadow: 0 3px 0 var(--rose-edge);
       touch-action: manipulation;
     }
-    @media (hover: hover) { .check-in:not(:disabled):hover { background: #a74428; } }
-    .check-in:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #973d24; }
-    .check-in:disabled { border-color: #dae8e8; background: #e8f3f3; color: #305f64; cursor: default; box-shadow: none; }
-    :focus-visible { outline: 3px solid #246981; outline-offset: 4px; }
+    @media (hover: hover) { .check-in:not(:disabled):hover { background: var(--rose-button-hover); } }
+    .check-in:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rose-edge); }
+    .check-in:disabled { border-color: var(--rose-line); background: var(--rose-muted); color: var(--rose-ink); cursor: default; box-shadow: none; }
+    :focus-visible { outline: 3px solid var(--rose-focus); outline-offset: 4px; }
     .feedback {
       display: grid;
       min-height: 49px;
       place-items: center;
       margin: 11px 0 0;
       padding: 7px 9px;
-      color: #725c49;
+      color: var(--muted);
       text-align: center;
       font-size: .9375rem;
       line-height: 1.55;
@@ -231,23 +248,23 @@
       display: inline-block;
       width: 100%;
       padding: 7px 10px;
-      border: 1px solid #f7db98;
+      border: 1px solid var(--rose-line);
       border-radius: 10px;
-      background: #fff4d5;
-      color: #863d25;
+      background: #ffe4f0;
+      color: var(--rose-ink);
       font-weight: 740;
       animation: celebrate 270ms ease-out;
     }
     @keyframes celebrate { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .sync-error { margin: 6px 0; color: #863d25; text-align: center; font-size: .9375rem; }
-    .sync-error button { min-height: 38px; margin-left: 8px; color: #863d25; font: inherit; font-weight: 680; cursor: pointer; }
-    .storage-note { margin: 2px 0 0; color: #765d4a; text-align: center; font-size: .875rem; line-height: 1.5; }
+    .sync-error { margin: 6px 0; color: var(--rose-ink); text-align: center; font-size: .9375rem; }
+    .sync-error button { min-height: 38px; margin-left: 8px; color: var(--rose-ink); font: inherit; font-weight: 680; cursor: pointer; }
+    .storage-note { margin: 2px 0 0; color: var(--muted); text-align: center; font-size: .875rem; line-height: 1.5; }
 
     @media (max-width: 43rem) {
       .hero {
         min-height: 280px;
-        background: linear-gradient(90deg, #fff1d2f7 0%, #fff1d2ac 28%, transparent 74%),
-          #fff1d2 url("cats.webp") right center / cover no-repeat;
+        background: linear-gradient(90deg, #ffe9f3f7 0%, #ffe4f0d9 28%, #f19ac128 74%),
+          var(--rose-wash) url("cats.webp") right center / cover no-repeat;
       }
     }
     @media (max-width: 34rem) {
@@ -259,8 +276,8 @@
         min-height: clamp(325px, 90vw, 420px);
         aspect-ratio: auto;
         border-radius: 23px;
-        background: linear-gradient(180deg, #fff1d2, #fff1d200 36px) center bottom / 100% var(--art-height) no-repeat,
-          #fff1d2 url("cats.webp") 95% bottom / auto var(--art-height) no-repeat;
+        background: linear-gradient(180deg, var(--rose-wash), #f3a2c52b 54px) center bottom / 100% var(--art-height) no-repeat,
+          var(--rose-wash) url("cats.webp") 95% bottom / auto var(--art-height) no-repeat;
       }
       .hero-copy { padding: 22px 21px 0; }
       .hero-note { margin-bottom: 6px; }
@@ -270,7 +287,7 @@
       .progress { min-height: 86px; margin-block: 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .stamp.is-stamping .paw, .reward { animation: none; }
+      .stamp.is-stamping, .stamp.is-stamping .paw, .reward { animation: none; }
       .stamp.is-stamping::before, .stamp.is-stamping::after { content: none; }
     }
   </style>
