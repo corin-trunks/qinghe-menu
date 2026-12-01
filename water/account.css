@@ -41,10 +41,9 @@
 .water-account-icon::before { top: 7px; width: 7px; height: 7px; border-radius: 50%; }
 .water-account-icon::after { inset-block-start: 16px; width: 13px; height: 8px; border-radius: 9px 9px 5px 5px; }
 .water-account-copy { min-width: 0; }
-.water-account-title, .water-account-description, .water-account-hint, .water-account-error { margin: 0; }
+.water-account-title, .water-account-description, .water-account-error { margin: 0; }
 .water-account-title { font-size: .95rem; font-weight: 760; color: var(--water-account-ink); }
 .water-account-description { margin-top: 2px; color: var(--water-account-muted); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
-.water-account-actions { display: flex; gap: 7px; }
 .water-account button {
   min-height: 44px;
   min-width: 48px;
@@ -69,7 +68,6 @@
 }
 .water-account button.water-account-primary:hover { background: #853e3a; }
 .water-account button:disabled, .water-account input:disabled { opacity: .65; cursor: wait; }
-.water-account button[aria-expanded="true"] { box-shadow: inset 0 0 0 1px currentColor; }
 
 .water-account-form {
   display: grid;
@@ -81,16 +79,6 @@
   border-radius: 14px;
   background: #fffaf7;
 }
-.water-account-form-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-.water-account-form-head h2 { margin: 0; color: var(--water-account-ink); font-size: 1.05rem; }
-.water-account-form-head button { background: transparent; border-color: transparent; }
-.water-account-hint { color: var(--water-account-muted); font-size: .875rem; line-height: 1.5; }
 .water-account-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .water-account-fields label { display: grid; gap: 5px; color: var(--water-account-ink); font-size: .9rem; font-weight: 700; }
 .water-account input {
@@ -105,7 +93,6 @@
   font: inherit;
   font-size: 1rem;
 }
-.water-account input::placeholder { color: #896c64; }
 .water-account-error {
   margin-top: 10px;
   padding: 8px 10px;
@@ -133,6 +120,5 @@
   .water-account-icon { width: 30px; height: 30px; }
   .water-account-bar { gap: 8px; }
   .water-account button { min-width: 44px; padding-inline: 8px; }
-  .water-account-actions { gap: 5px; }
   .water-account-fields { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,6 +1,6 @@
 import { mountCalendar } from "./calendar.js?v=3";
-import { mountAccount } from "./account.js?v=3";
-import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=3";
+import { mountAccount } from "./account.js?v=4";
+import { accountStorageKey, createRewardsClient } from "./rewards.js?v=4";
 
 const dailyLimit = 3;
 const rewardPerStamp = 10;
@@ -11,11 +11,12 @@ const accountErrors = {
   invalid_credentials: "用户名或密码不正确。",
   invalid_username: "用户名须为 2–24 个字符，可以使用文字、数字、下划线或短横线。",
   invalid_password: "请检查密码长度后重试。",
-  username_taken: "这个用户名已被注册。如果是你的账号，请直接登录。",
-  guest_linked: "这个浏览器里的旧记录已经绑定过账号。请登录原账号后查看。",
   rate_limited: "尝试次数较多，请稍后重试。",
+  network_error: "当前网络无法连接账号服务。请换一个网络或稍后重试。",
 };
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+const privateContent = document.querySelector("#water-private");
+const calendarContainer = document.querySelector("#water-calendar");
 const button = document.querySelector("#check-in");
 const buttonLabel = document.querySelector("#check-in-label");
 const time = document.querySelector("#today");
@@ -28,16 +29,17 @@ const syncError = document.querySelector("#sync-error");
 const syncErrorMessage = document.querySelector("#sync-error-message");
 const retryButton = document.querySelector("#retry-sync");
 const storageNote = document.querySelector("#storage-note");
-const legacy = readLegacyRecords();
-const client = createRewardsClient(legacy, { onStorageUnavailable: () => { storageNote.hidden = false; } });
+const client = createRewardsClient({ onStorageUnavailable: () => { storageNote.hidden = false; } });
 let changes;
 try {
   if (typeof BroadcastChannel === "function") changes = new BroadcastChannel("yunyun-water-records");
 } catch {
   // This browser can still refresh when the page becomes active.
 }
-let records = new Map(legacy);
+let records = new Map();
 let state;
+let calendar;
+let accountGeneration = 0;
 let displayedDay;
 let operationQueue = Promise.resolve();
 let refreshing = false;
@@ -45,17 +47,9 @@ let redeeming = false;
 let redemptionError = "";
 let midnightTimer;
 
-const calendar = mountCalendar(document.querySelector("#water-calendar"), {
-  readRecords: () => records,
-  readToday: todayKey,
-  onBackfill: requestBackfill,
-  onRedeem: requestRedemption,
-});
 const accountPanel = mountAccount(document.querySelector("#water-account"), {
-  readAccount: client.readAccount,
-  onLogin: (username, password) => changeAccount(() => client.login(username, password)),
-  onRegister: (username, password) => changeAccount(() => client.register(username, password)),
-  onLogout: () => changeAccount(client.logout),
+  onLogin: loginAccount,
+  onLogout: logoutAccount,
 });
 
 function localDate(date) {
@@ -74,11 +68,28 @@ function calendarMessage() {
   if (claim?.status === "pending") return `已提交 ${claim.count} 个章（${claim.amount} 元）的申请，等待兑奖。`;
   if (claim?.status === "paid") return `上次已兑 ${claim.count} 个章（${claim.amount} 元）。`;
   if (claim?.status === "declined") return "上次申请未通过，印章已退回余额。";
-  if (state?.legacyCount) return "已找回这个浏览器里的早期打卡记录。";
   return "";
 }
 
+function hasActiveTracker(generation = accountGeneration) {
+  return Boolean(state && client.readAccount() && generation === accountGeneration);
+}
+
 function render({ earnedReward = false } = {}) {
+  const account = client.readAccount();
+  const verified = hasActiveTracker();
+  privateContent.hidden = !verified;
+  accountPanel.refresh({ account: verified ? account : null, awaitingVerification: Boolean(account && !verified) });
+  if (!verified) return;
+
+  if (!calendar) {
+    calendar = mountCalendar(calendarContainer, {
+      readRecords: () => records,
+      readToday: todayKey,
+      onBackfill: requestBackfill,
+      onRedeem: requestRedemption,
+    });
+  }
   const day = todayKey();
   if (displayedDay !== day) {
     displayedDay = day;
@@ -94,7 +105,7 @@ function render({ earnedReward = false } = {}) {
   progress.setAttribute("aria-valuenow", count);
   progress.setAttribute("aria-valuetext", complete ? "已达成 3 升目标" : `已打卡 ${count} 升，每天最多 3 升`);
   stamps.forEach((stamp, index) => stamp.classList.toggle("filled", index < count));
-  button.disabled = !state || complete;
+  button.disabled = complete;
   buttonLabel.textContent = complete
     ? "今日已达成 3 升目标"
     : count === dailyLimit - 1 ? "喝到 2.5 升，打卡" : "喝完 1 升，打卡";
@@ -112,11 +123,10 @@ function render({ earnedReward = false } = {}) {
   }
 
   calendar.refresh({
-    available: (state?.available ?? 0) * rewardPerStamp,
+    available: state.available * rewardPerStamp,
     redeemStatus: calendarMessage(),
     pending: redeeming,
   });
-  accountPanel.refresh();
 }
 
 function updateState(next, options) {
@@ -133,20 +143,42 @@ function runOperation(operation) {
 }
 
 function clearPreviousAccount() {
+  accountGeneration += 1;
   state = undefined;
   records = new Map();
   displayedDay = undefined;
+  redeeming = false;
   redemptionError = "";
+  syncLoading.hidden = true;
+  syncError.hidden = true;
+  privateContent.hidden = true;
+  button.disabled = true;
+  time.removeAttribute("datetime");
+  time.textContent = "";
+  amount.textContent = "0";
+  progress.setAttribute("aria-valuenow", "0");
+  progress.removeAttribute("aria-valuetext");
+  stamps.forEach(stamp => stamp.classList.remove("filled", "is-stamping"));
+  feedback.replaceChildren();
+  calendarContainer.querySelector("dialog[open]")?.close();
+  calendarContainer.replaceChildren();
+  calendar = undefined;
   render();
 }
 
 function reportSyncError(error) {
-  if (error?.code === "session_expired" || error?.code === "guest_linked") {
-    clearPreviousAccount();
+  if (error?.code === "session_changed") {
     refresh();
     return;
   }
-  syncErrorMessage.textContent = "暂时连不上打卡服务。";
+  if (error?.code === "session_expired" || error?.code === "login_required") {
+    clearPreviousAccount();
+    accountPanel.showError("登录已过期，请重新登录。");
+    return;
+  }
+  syncErrorMessage.textContent = error?.code === "network_error"
+    ? "当前网络无法连接打卡服务。请换一个网络或稍后重试。"
+    : "打卡服务暂时无法响应，请稍后重试。";
   syncError.hidden = false;
 }
 
@@ -154,30 +186,52 @@ function enqueue(operation) {
   void runOperation(operation).catch(reportSyncError);
 }
 
-function changeAccount(operation) {
+function loginAccount(username, password) {
   return runOperation(async () => {
     try {
-      await operation();
+      await client.login(username, password);
     } catch (error) {
-      throw new Error(accountErrors[error?.code] ?? "暂时连不上账号服务，请稍后重试。");
+      throw new Error(accountErrors[error?.code] ?? "账号服务暂时无法响应，请稍后重试。");
     }
     clearPreviousAccount();
-    refresh();
+    try {
+      await readState();
+      return hasActiveTracker();
+    } catch (error) {
+      reportSyncError(error);
+      return false;
+    }
   });
 }
 
-function refresh() {
-  if (refreshing) return;
-  refreshing = true;
+function logoutAccount() {
+  const signOut = client.logout();
+  clearPreviousAccount();
+  return signOut.catch(() => {
+    throw new Error("已在这台设备退出登录，暂时无法确认服务器是否结束会话。");
+  });
+}
+
+async function readState() {
+  if (!client.readAccount()) return;
   if (!state) {
     syncLoading.hidden = false;
     syncError.hidden = true;
   }
+  try {
+    updateState(await client.state());
+  } finally {
+    syncLoading.hidden = true;
+  }
+}
+
+function refresh() {
+  if (refreshing || !client.readAccount()) return;
+  refreshing = true;
   enqueue(async () => {
     try {
-      updateState(await client.state());
+      await readState();
     } finally {
-      syncLoading.hidden = true;
       refreshing = false;
     }
   });
@@ -194,7 +248,10 @@ function scheduleMidnight() {
 }
 
 function checkIn() {
+  const generation = accountGeneration;
+  if (!hasActiveTracker(generation)) return;
   enqueue(async () => {
+    if (!hasActiveTracker(generation)) return;
     const next = await client.checkIn();
     updateState(next, { earnedReward: next.outcome === "accepted" });
     changes?.postMessage("updated");
@@ -202,17 +259,17 @@ function checkIn() {
 }
 
 function requestBackfill(date, count) {
-  const account = client.readAccount()?.username;
+  const generation = accountGeneration;
   return runOperation(async () => {
-    if (account !== client.readAccount()?.username) {
-      throw new Error("打卡账号已切换，请重新选择日期。");
+    if (!hasActiveTracker(generation)) {
+      throw new Error("请重新登录后补签。");
     }
 
     let next;
     try {
       next = await client.backfill(date, count);
     } catch (error) {
-      if (error?.code === "session_expired" || error?.code === "guest_linked") reportSyncError(error);
+      if (["session_expired", "login_required", "session_changed"].includes(error?.code)) reportSyncError(error);
       throw new Error(error?.code === "invalid_date"
         ? "只能给今天以前的日期补签哦。"
         : "暂时无法补签，请稍后重试。");
@@ -226,12 +283,14 @@ function requestBackfill(date, count) {
 }
 
 function requestRedemption(count) {
-  if (redeeming) return;
+  const generation = accountGeneration;
+  if (redeeming || !hasActiveTracker(generation)) return;
   redeeming = true;
   redemptionError = "";
   render();
   enqueue(async () => {
     try {
+      if (!hasActiveTracker(generation)) return;
       const next = await client.redeem(count);
       if (next.outcome === "insufficient") redemptionError = "可兑换印章数已变化，请确认余量后再申请。";
       updateState(next);
@@ -258,13 +317,10 @@ retryButton.addEventListener("click", () => {
 });
 changes?.addEventListener("message", refresh);
 window.addEventListener("storage", (event) => {
-  if (event.key === accountStorageKey || event.key === null) {
-    enqueue(async () => {
-      if (client.syncAccount()) {
-        clearPreviousAccount();
-        updateState(await client.state());
-      }
-    });
+  if ((event.key === accountStorageKey || event.key === null) && client.syncAccount()) {
+    clearPreviousAccount();
+    accountPanel.showError();
+    refresh();
   }
 });
 window.addEventListener("pageshow", refreshOnReturn);
