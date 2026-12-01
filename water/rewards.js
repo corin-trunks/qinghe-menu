@@ -1,4 +1,4 @@
-const service = "https://yunyun-water-rewards.trunkswinky.chatgpt.site";
+const service = "https://i3hoawka2xeuy7akonmlg2bene0deiiq.lambda-url.ap-southeast-2.on.aws";
 export const accountStorageKey = "yunyun-water:account:v1";
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 const tokenPattern = /^[a-f0-9]{64}$/i;
