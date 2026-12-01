@@ -1,5 +1,5 @@
 import { mountCalendar } from "./calendar.js?v=3";
-import { mountAccount } from "./account.js?v=2";
+import { mountAccount } from "./account.js?v=3";
 import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=3";
 
 const dailyLimit = 3;

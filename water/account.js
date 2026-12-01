@@ -1,4 +1,3 @@
-const lastUsernameKey = "yunyun-water:last-username";
 const registrationPasswordMin = 8;
 const registrationPasswordMax = 20;
 const registrationPasswordHint = `密码长度为 ${registrationPasswordMin}–${registrationPasswordMax} 个字符。`;
@@ -32,7 +31,7 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
       <p class="water-account-hint" id="water-account-signup-hint" hidden>云云可以填 yunyun，密码自己设置。用其他用户名会创建独立的打卡账号。</p>
       <div class="water-account-fields">
         <label for="water-account-username">用户名
-          <input id="water-account-username" name="username" type="text" placeholder="yunyun" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          <input id="water-account-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
         </label>
         <label for="water-account-password">密码
           <input id="water-account-password" name="password" type="password" autocomplete="current-password" required>
@@ -62,22 +61,6 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
   const status = container.querySelector("[data-account-status]");
   let mode = null;
   let busy = false;
-
-  function rememberUsername(value) {
-    try {
-      localStorage.setItem(lastUsernameKey, value);
-    } catch {
-      // Sign-in remains available when browser storage is disabled.
-    }
-  }
-
-  function rememberedUsername() {
-    try {
-      return localStorage.getItem(lastUsernameKey) || "";
-    } catch {
-      return "";
-    }
-  }
 
   function showError(message = "") {
     errorNotice.textContent = message;
@@ -127,11 +110,10 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
     } else {
       username.removeAttribute("aria-describedby");
       password.removeAttribute("aria-describedby");
-      username.value = rememberedUsername();
     }
     showError();
     syncControls();
-    (username.value ? password : username).focus();
+    username.focus();
   }
 
   function refresh() {
@@ -170,7 +152,6 @@ export function mountAccount(container, { readAccount, onLogin, onRegister, onLo
     syncControls();
     try {
       await action(name, providedPassword);
-      rememberUsername(readAccount()?.username || name);
       closeForm();
       status.textContent = "已登录打卡账号。";
       succeeded = true;
