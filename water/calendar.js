@@ -1,6 +1,8 @@
 const monthFormat = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long" });
+const dayFormat = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "long", day: "numeric" });
 const numberFormat = new Intl.NumberFormat("zh-CN");
 const rewardPerStamp = 10;
+const dailyLimit = 3;
 
 function monthStart(date, offset = 0) {
   return new Date(date.getFullYear(), date.getMonth() + offset, 1);
@@ -12,7 +14,7 @@ function dateKey(date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
+export function mountCalendar(container, { readRecords, readToday, onRedeem, onBackfill }) {
   container.innerHTML = `
     <div class="calendar-header">
       <h2>喝水日历</h2>
@@ -45,6 +47,20 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
       </thead>
       <tbody></tbody>
     </table>
+    <p class="calendar-backfill-hint">点过去的日期，就能补签那天忘盖的猫爪章。</p>
+    <section class="calendar-backfill" id="calendar-backfill" aria-labelledby="calendar-backfill-title" hidden>
+      <div class="calendar-backfill-header">
+        <h3 id="calendar-backfill-title" tabindex="-1">补打卡</h3>
+        <button class="calendar-backfill-close" type="button" data-calendar-backfill-close>收起</button>
+      </div>
+      <p class="calendar-backfill-summary" data-calendar-backfill-summary></p>
+      <form class="calendar-backfill-form">
+        <label for="calendar-backfill-count">要补几个猫爪章？</label>
+        <select id="calendar-backfill-count" data-calendar-backfill-count></select>
+        <button class="calendar-backfill-submit" type="submit" data-calendar-backfill-submit>确认补打卡</button>
+      </form>
+      <p class="calendar-backfill-status" data-calendar-backfill-status role="status" aria-atomic="true"></p>
+    </section>
     <div class="calendar-reward">
       <div>
         <h3>喝水奖励</h3>
@@ -75,6 +91,14 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
   const month = container.querySelector(".calendar-month");
   const table = container.querySelector(".calendar-table");
   const dates = table.tBodies[0];
+  const backfill = container.querySelector(".calendar-backfill");
+  const backfillHeading = backfill.querySelector("h3");
+  const backfillClose = backfill.querySelector("[data-calendar-backfill-close]");
+  const backfillSummary = backfill.querySelector("[data-calendar-backfill-summary]");
+  const backfillForm = backfill.querySelector("form");
+  const backfillCount = backfillForm.querySelector("select");
+  const backfillSubmit = backfillForm.querySelector("button");
+  const backfillStatus = backfill.querySelector("[data-calendar-backfill-status]");
   const available = container.querySelector(".calendar-available");
   const redeem = container.querySelector(".calendar-redeem");
   const status = container.querySelector(".calendar-redeem-status");
@@ -87,6 +111,8 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
   const confirm = dialog.querySelector(".calendar-redeem-confirm");
   let currentMonth = monthStart(new Date(`${readToday()}T12:00:00`));
   let selectedMonth = currentMonth;
+  let backfillDate = null;
+  let pendingBackfill = false;
   const reward = { available: 0, redeemStatus: "", pending: false };
 
   function redeemableStamps() {
@@ -107,6 +133,50 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
     refreshPreview();
   }
 
+  function setBackfillStatus(message = "", isError = false) {
+    backfillStatus.classList.toggle("calendar-backfill-error", isError);
+    backfillStatus.textContent = message;
+  }
+
+  function dateControl(key) {
+    return dates.querySelector(`[data-calendar-date="${key}"]`);
+  }
+
+  function closeBackfill(restoreFocus = false) {
+    if (!backfillDate) return;
+    const control = dateControl(backfillDate);
+    control?.setAttribute("aria-expanded", "false");
+    backfillDate = null;
+    backfill.hidden = true;
+    setBackfillStatus();
+    if (restoreFocus) control?.focus();
+  }
+
+  function refreshBackfill(records) {
+    if (!backfillDate) return;
+    const existing = records.get(backfillDate) ?? 0;
+    const remaining = Math.max(0, dailyLimit - existing);
+    const label = dayFormat.format(new Date(`${backfillDate}T12:00:00`));
+    backfillHeading.textContent = `${label}补打卡`;
+    backfillSummary.textContent = remaining
+      ? `已打卡 ${existing} 次，最多还能补 ${remaining} 个章。`
+      : `已打卡 ${existing} 次，当天的猫爪章已经盖满啦。`;
+    if (backfillCount.options.length !== remaining) {
+      const choice = Math.min(Number(backfillCount.value) || 1, remaining);
+      backfillCount.replaceChildren(...Array.from({ length: remaining }, (_, index) => {
+        const option = document.createElement("option");
+        option.value = String(index + 1);
+        option.textContent = `${index + 1} 个`;
+        return option;
+      }));
+      backfillCount.value = String(choice);
+    }
+    backfillForm.hidden = remaining === 0;
+    backfillForm.setAttribute("aria-busy", String(pendingBackfill));
+    backfillSubmit.setAttribute("aria-disabled", String(pendingBackfill));
+    backfillSubmit.textContent = pendingBackfill ? "补打卡中…" : "确认补打卡";
+  }
+
   function renderDates(records, today) {
     const year = selectedMonth.getFullYear();
     const monthIndex = selectedMonth.getMonth();
@@ -114,6 +184,7 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
     const days = new Date(year, monthIndex + 1, 0).getDate();
     const slots = Math.ceil((firstColumn + days) / 7) * 7;
     const rows = document.createDocumentFragment();
+    const focusedDate = dates.contains(document.activeElement) ? document.activeElement.dataset.calendarDate : null;
     let row;
 
     for (let slot = 0; slot < slots; slot += 1) {
@@ -139,10 +210,25 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
       if (key === today) day.setAttribute("aria-current", "date");
       dayCount.className = "calendar-day-count";
       dayCount.textContent = dayStatus === "pending" ? "待打卡" : `${count} 次`;
-      cell.append(day, dayCount);
+      if (key < today && typeof onBackfill === "function") {
+        const control = document.createElement("button");
+        const label = dayFormat.format(new Date(year, monthIndex, dayNumber));
+        control.type = "button";
+        control.className = "calendar-date-button";
+        control.dataset.calendarDate = key;
+        control.setAttribute("aria-label", `${label}，已打卡 ${count} 次，补打卡`);
+        control.setAttribute("aria-controls", backfill.id);
+        control.setAttribute("aria-expanded", String(key === backfillDate));
+        cell.classList.add("calendar-day-selectable");
+        control.append(day, dayCount);
+        cell.append(control);
+      } else {
+        cell.append(day, dayCount);
+      }
     }
 
     dates.replaceChildren(rows);
+    if (focusedDate) dateControl(focusedDate)?.focus({ preventScroll: true });
   }
 
   function refresh(nextReward) {
@@ -152,6 +238,9 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
     const latestMonth = monthStart(new Date(`${today}T12:00:00`));
     if (selectedMonth.getTime() === currentMonth.getTime()) selectedMonth = latestMonth;
     currentMonth = latestMonth;
+    if (backfillDate && (backfillDate >= today || !backfillDate.startsWith(dateKey(selectedMonth).slice(0, 7)))) {
+      closeBackfill();
+    }
 
     const records = readRecords();
     const label = monthFormat.format(selectedMonth);
@@ -163,6 +252,7 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
     for (const count of records.values()) total += count;
     totalCount.textContent = numberFormat.format(total);
     renderDates(records, today);
+    refreshBackfill(records);
 
     available.textContent = numberFormat.format(reward.available);
     redeem.disabled = reward.pending || redeemableStamps() < 1;
@@ -179,6 +269,54 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem }) {
     if (selectedMonth >= currentMonth) return;
     selectedMonth = monthStart(selectedMonth, 1);
     refresh();
+  });
+  dates.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-calendar-date]");
+    if (!control) return;
+    const key = control.dataset.calendarDate;
+    if (key === backfillDate) {
+      closeBackfill(true);
+      return;
+    }
+    closeBackfill();
+    backfillDate = key;
+    backfillCount.value = "1";
+    control.setAttribute("aria-expanded", "true");
+    backfill.hidden = false;
+    refreshBackfill(readRecords());
+    backfillHeading.focus();
+  });
+  backfillClose.addEventListener("click", () => closeBackfill(true));
+  backfill.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeBackfill(true);
+  });
+  backfillForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const key = backfillDate;
+    if (!key || pendingBackfill || key >= readToday()) return;
+    const records = readRecords();
+    const count = Number(backfillCount.value);
+    const existing = records.get(key) ?? 0;
+    if (!Number.isInteger(count) || count < 1 || count + existing > dailyLimit) {
+      refreshBackfill(records);
+      setBackfillStatus("可补数量已变化，请重新选择。", true);
+      return;
+    }
+    pendingBackfill = true;
+    setBackfillStatus();
+    refreshBackfill(records);
+    try {
+      await onBackfill(key, count);
+      if (backfillDate === key) {
+        setBackfillStatus(`补打卡成功，盖了 ${count} 个猫爪章！`);
+        if (backfillForm.hidden && !backfill.contains(document.activeElement)) backfillHeading.focus();
+      }
+    } catch (error) {
+      if (backfillDate === key) setBackfillStatus(error?.message || "暂时无法补打卡，请稍后重试。", true);
+    } finally {
+      pendingBackfill = false;
+      refreshBackfill(readRecords());
+    }
   });
   redeem.addEventListener("click", () => {
     if (redeem.disabled || dialog.open) return;

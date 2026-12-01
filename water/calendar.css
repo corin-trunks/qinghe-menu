@@ -108,6 +108,28 @@
 
 .calendar-today { border-color: var(--rose-edge); }
 
+.calendar-day-selectable { padding: 0; }
+
+.calendar-date-button {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: clamp(41px, 9vw, 61px);
+  padding: 3px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calendar-date-button[aria-expanded="true"] {
+  background: var(--rose-wash);
+  box-shadow: inset 0 0 0 2px var(--rose-edge);
+}
+
 .calendar-day-number,
 .calendar-day-count {
   display: block;
@@ -132,6 +154,101 @@
 }
 
 .calendar-missed .calendar-day-count { color: inherit; }
+
+.calendar-backfill-hint {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.calendar-backfill {
+  margin-top: 13px;
+  padding: clamp(12px, 3vw, 19px);
+  border: 1px solid var(--rose-line);
+  border-radius: 15px;
+  background: var(--rose-soft);
+}
+
+.calendar-backfill[hidden],
+.calendar-backfill-form[hidden] { display: none; }
+
+.calendar-backfill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.calendar-backfill-header h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.calendar-backfill-summary,
+.calendar-backfill-status {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.calendar-backfill-form {
+  display: grid;
+  grid-template-columns: max-content minmax(5rem, 8rem) max-content;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+}
+
+.calendar-backfill-form label { color: var(--ink); font-size: .875rem; font-weight: 700; }
+
+.calendar-backfill-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--rose-line-strong);
+  border-radius: 10px;
+  background: var(--card-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.calendar-backfill-close,
+.calendar-backfill-submit {
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 1px solid var(--rose-edge);
+  border-radius: 10px;
+  background: var(--rose-button);
+  color: var(--rose-button-ink);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calendar-backfill-close {
+  border-color: var(--rose-line);
+  background: transparent;
+  color: var(--rose-ink);
+}
+
+.calendar-backfill-submit[aria-disabled="true"] {
+  border-color: var(--rose-line);
+  background: var(--rose-muted);
+  color: var(--muted);
+  cursor: wait;
+}
+
+.calendar-backfill-status:not(:empty) { margin-top: 8px; color: var(--rose-ink); font-weight: 700; }
+.calendar-backfill-status.calendar-backfill-error { color: #8f2d42; }
 
 .calendar-reward {
   display: grid;
@@ -263,13 +380,18 @@
 
 @media (hover: hover) {
   .calendar-month-button:not([aria-disabled="true"]):hover { background: var(--stamp-pressed); }
+  .calendar-date-button:hover,
+  .calendar-backfill-close:hover,
   .calendar-redeem-cancel:hover { background: var(--stamp-pressed); }
+  .calendar-backfill-submit:not([aria-disabled="true"]):hover,
   .calendar-redeem:not(:disabled):hover,
   .calendar-redeem-confirm:not(:disabled):hover { background: var(--rose-button-hover); }
 }
 
 @media (max-width: 34rem) {
   .calendar-panel { margin-top: 15px; border-radius: 22px; }
+  .calendar-backfill-form { grid-template-columns: minmax(0, 1fr) max-content; }
+  .calendar-backfill-form label { grid-column: 1 / -1; }
 }
 
 @media (max-width: 19rem) {

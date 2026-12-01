@@ -8,7 +8,7 @@
   <title>云云喝水记</title>
   <script src="../site-navigation.js" data-site-page="water"></script>
   <link rel="preload" as="image" type="image/webp" href="cats.webp">
-  <link rel="stylesheet" href="calendar.css?v=4">
+  <link rel="stylesheet" href="calendar.css?v=5">
   <link rel="stylesheet" href="account.css">
   <style>
     :root {
@@ -238,6 +238,13 @@
     .check-in:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rose-edge); }
     .check-in:disabled { border-color: var(--rose-line); background: var(--rose-muted); color: var(--rose-ink); cursor: default; box-shadow: none; }
     :focus-visible { outline: 3px solid var(--rose-focus); outline-offset: 4px; }
+    .goal-note {
+      margin: 0 0 12px;
+      color: var(--rose-ink);
+      text-align: center;
+      font-size: .875rem;
+      line-height: 1.55;
+    }
     .feedback {
       display: grid;
       min-height: 49px;
@@ -296,7 +303,7 @@
       .stamp.is-stamping::before, .stamp.is-stamping::after { content: none; }
     }
   </style>
-  <script type="module" src="tracker.js?v=4"></script>
+  <script type="module" src="tracker.js?v=5"></script>
 </head>
 <body>
   <header class="shell topbar" id="water">
@@ -328,7 +335,8 @@
           <span class="stamp"><span class="paw"><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="toe"></i><i class="pad"></i></span></span>
         </div>
       </div>
-      <button class="check-in" id="check-in" type="button" disabled>
+      <p class="goal-note" id="goal-note">喝到 2.5 升就算达成 3 升目标，猫猫给你盖满三枚章喵！</p>
+      <button class="check-in" id="check-in" type="button" aria-describedby="goal-note" disabled>
         <span class="drop" aria-hidden="true"></span><span id="check-in-label">喝完 1 升，打卡</span>
       </button>
       <p class="feedback" id="feedback" role="status" aria-atomic="true">喝完一升，就来盖一个猫爪章。</p>

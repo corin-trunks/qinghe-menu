@@ -210,6 +210,7 @@ export function createRewardsClient(legacyRecords, { onStorageUnavailable }) {
   return {
     state: () => request("state"),
     checkIn: () => request("checkin", { requestId: requestId() }),
+    backfill: (date, count) => request("backfill", { date, count, requestId: requestId() }),
     redeem: (count) => request("redeem", { requestId: requestId(), count }),
     readAccount: () => account ? { username: account.username } : null,
     register: (username, password) => signIn("register", username, password),

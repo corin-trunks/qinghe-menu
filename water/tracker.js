@@ -1,10 +1,11 @@
-import { mountCalendar } from "./calendar.js?v=2";
+import { mountCalendar } from "./calendar.js?v=3";
 import { mountAccount } from "./account.js?v=2";
-import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=2";
+import { accountStorageKey, createRewardsClient, readLegacyRecords } from "./rewards.js?v=3";
 
 const dailyLimit = 3;
 const rewardPerStamp = 10;
 const rewardMessage = "恭喜云云喝完一升水！获得10人民币大奖！";
+const goalRewardMessage = "恭喜云云完成今天的喝水目标！获得10人民币大奖！";
 const instructions = "喝完一升，就来盖一个猫爪章。";
 const accountErrors = {
   invalid_credentials: "用户名或密码不正确。",
@@ -47,6 +48,7 @@ let midnightTimer;
 const calendar = mountCalendar(document.querySelector("#water-calendar"), {
   readRecords: () => records,
   readToday: todayKey,
+  onBackfill: requestBackfill,
   onRedeem: requestRedemption,
 });
 const accountPanel = mountAccount(document.querySelector("#water-account"), {
@@ -90,19 +92,23 @@ function render({ earnedReward = false } = {}) {
   const complete = count >= dailyLimit;
   amount.textContent = count;
   progress.setAttribute("aria-valuenow", count);
-  progress.setAttribute("aria-valuetext", `已打卡 ${count} 升，每天最多 3 升`);
+  progress.setAttribute("aria-valuetext", complete ? "已达成 3 升目标" : `已打卡 ${count} 升，每天最多 3 升`);
   stamps.forEach((stamp, index) => stamp.classList.toggle("filled", index < count));
   button.disabled = !state || complete;
-  buttonLabel.textContent = complete ? "今日已打卡 3 升" : "喝完 1 升，打卡";
+  buttonLabel.textContent = complete
+    ? "今日已达成 3 升目标"
+    : count === dailyLimit - 1 ? "喝到 2.5 升，打卡" : "喝完 1 升，打卡";
 
   if (earnedReward && count > 0) {
     stamps[count - 1].classList.add("is-stamping");
     const reward = document.createElement("span");
     reward.className = "reward";
-    reward.textContent = rewardMessage;
+    reward.textContent = complete ? goalRewardMessage : rewardMessage;
     feedback.replaceChildren(reward);
   } else if (!feedback.querySelector(".reward")) {
-    feedback.textContent = complete ? "今日打卡完成，猫猫明天再来陪你！" : instructions;
+    feedback.textContent = complete
+      ? "今日打卡完成，猫猫明天再来陪你！"
+      : count === dailyLimit - 1 ? "再喝半升，就能盖上今天最后一枚猫爪章啦！" : instructions;
   }
 
   calendar.refresh({
@@ -191,6 +197,30 @@ function checkIn() {
   enqueue(async () => {
     const next = await client.checkIn();
     updateState(next, { earnedReward: next.outcome === "accepted" });
+    changes?.postMessage("updated");
+  });
+}
+
+function requestBackfill(date, count) {
+  const account = client.readAccount()?.username;
+  return runOperation(async () => {
+    if (account !== client.readAccount()?.username) {
+      throw new Error("打卡账号已切换，请重新选择日期。");
+    }
+
+    let next;
+    try {
+      next = await client.backfill(date, count);
+    } catch (error) {
+      if (error?.code === "session_expired" || error?.code === "guest_linked") reportSyncError(error);
+      throw new Error(error?.code === "invalid_date"
+        ? "只能给今天以前的日期补签哦。"
+        : "暂时无法补签，请稍后重试。");
+    }
+    updateState(next);
+    if (next.outcome === "limit") {
+      throw new Error("那天剩余的补签次数变了，请重新选一下。");
+    }
     changes?.postMessage("updated");
   });
 }
