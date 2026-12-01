@@ -15,6 +15,17 @@ const accountErrors = {
   network_error: "当前网络无法连接账号服务。请换一个网络或稍后重试。",
 };
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+const hero = document.querySelector(".hero");
+const catReaction = hero.querySelector(".cat-reaction");
+const catGreeting = document.querySelector("#cat-greeting");
+const catMoods = [
+  { image: "cats.webp", greeting: catGreeting.textContent },
+  { image: "cats-happy.webp", greeting: "一枚章啦，猫猫开心地笑了！" },
+  { image: "cats-happier.webp", greeting: "两枚章啦，猫猫笑弯了眼！" },
+  { image: "cats-delighted.webp", greeting: "三枚章盖满，猫猫超级开心！" },
+];
+const nextCatImage = new Image();
+nextCatImage.fetchPriority = "low";
 const privateContent = document.querySelector("#water-private");
 const calendarContainer = document.querySelector("#water-calendar");
 const button = document.querySelector("#check-in");
@@ -75,13 +86,37 @@ function hasActiveTracker(generation = accountGeneration) {
   return Boolean(state && client.readAccount() && generation === accountGeneration);
 }
 
+function showCatMood(count, celebrate, day) {
+  const previous = Number(hero.dataset.stamps);
+  if (previous === count && !celebrate) return;
+  catReaction.replaceChildren();
+  if (celebrate && count > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const before = document.createElement("span");
+    before.className = "cat-before";
+    const oldMood = catMoods[displayedDay === day ? previous : 0];
+    before.style.setProperty("--cat-art", `url("${oldMood.image}")`);
+    const cheer = document.createElement("span");
+    cheer.className = "cat-cheer";
+    catReaction.append(before, cheer);
+  }
+  const mood = catMoods[count];
+  hero.style.setProperty("--cat-art", `url("${mood.image}")`);
+  hero.dataset.stamps = String(count);
+  catGreeting.textContent = mood.greeting;
+}
+
 function render({ earnedReward = false } = {}) {
   const account = client.readAccount();
   const verified = hasActiveTracker();
+  const day = todayKey();
+  const count = verified ? records.get(day) ?? 0 : 0;
+  showCatMood(count, earnedReward, day);
   privateContent.hidden = !verified;
   accountPanel.refresh({ account: verified ? account : null, awaitingVerification: Boolean(account && !verified) });
   if (!verified) return;
 
+  const nextMood = catMoods[count + 1];
+  if (nextMood && nextCatImage.getAttribute("src") !== nextMood.image) nextCatImage.src = nextMood.image;
   if (!calendar) {
     calendar = mountCalendar(calendarContainer, {
       readRecords: () => records,
@@ -90,7 +125,6 @@ function render({ earnedReward = false } = {}) {
       onRedeem: requestRedemption,
     });
   }
-  const day = todayKey();
   if (displayedDay !== day) {
     displayedDay = day;
     time.dateTime = day;
@@ -99,7 +133,6 @@ function render({ earnedReward = false } = {}) {
     stamps.forEach(stamp => stamp.classList.remove("is-stamping"));
   }
 
-  const count = records.get(day) ?? 0;
   const complete = count >= dailyLimit;
   amount.textContent = count;
   progress.setAttribute("aria-valuenow", count);
@@ -311,6 +344,9 @@ function refreshOnReturn() {
 }
 
 button.addEventListener("click", checkIn);
+catReaction.addEventListener("animationend", event => {
+  if (event.target.parentElement === catReaction) event.target.remove();
+});
 retryButton.addEventListener("click", () => {
   redemptionError = "";
   refresh();

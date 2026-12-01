@@ -84,6 +84,10 @@
     .site-brand .drop { color: var(--paw-pink); }
 
     .hero {
+      --cat-art: url("cats.webp");
+      --hero-tint: linear-gradient(90deg, #ffe7ef 1%, #ffe7eff5 21%, #ffe2eb80 46%, #ffc6d83d 70%);
+      --art-layout: right center / cover no-repeat;
+      position: relative;
       display: flex;
       align-items: center;
       width: 100%;
@@ -92,11 +96,33 @@
       overflow: hidden;
       border: 1px solid var(--rose-line);
       border-radius: 28px;
-      background: linear-gradient(90deg, #ffe7ef 1%, #ffe7eff5 21%, #ffe2eb80 46%, #ffc6d83d 70%),
-        var(--rose-wash) url("cats.webp") right center / cover no-repeat;
       box-shadow: var(--card-shadow);
     }
-    .hero-copy { padding: 40px clamp(28px, 6vw, 62px); }
+    .hero, .cat-before {
+      background: var(--hero-tint), var(--rose-wash) var(--cat-art) var(--art-layout);
+    }
+    .hero-copy { position: relative; padding: 40px clamp(28px, 6vw, 62px); }
+    .cat-reaction, .cat-before, .cat-cheer { position: absolute; inset: 0; pointer-events: none; }
+    .cat-before { animation: cat-face-change .4s ease-out both; }
+    .cat-cheer {
+      --cheer-mark: "✦";
+      color: #b76e21;
+      font-size: clamp(20px, 3.5vw, 32px);
+      line-height: 1;
+      text-shadow: 0 0 5px #fff8e6;
+      animation: cat-cheer .95s ease-out both;
+    }
+    .cat-cheer::before, .cat-cheer::after { position: absolute; content: var(--cheer-mark); }
+    .cat-cheer::before { left: 64%; top: 34%; transform: rotate(-14deg); }
+    .cat-cheer::after { right: 8%; top: 25%; transform: rotate(12deg) scale(.78); }
+    .hero[data-stamps="1"] .cat-cheer::after { content: none; }
+    .hero[data-stamps="3"] .cat-cheer { --cheer-mark: "♥"; color: #d3597c; }
+    @keyframes cat-face-change { to { opacity: 0; } }
+    @keyframes cat-cheer {
+      0%, 12% { opacity: 0; transform: translateY(4px); }
+      36%, 64% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-18px); }
+    }
     .hero-note {
       display: flex;
       align-items: center;
@@ -275,8 +301,7 @@
     @media (max-width: 43rem) {
       .hero {
         min-height: 280px;
-        background: linear-gradient(90deg, #ffe7eff7 0%, #ffe7efdc 28%, #ffc6d83d 74%),
-          var(--rose-wash) url("cats.webp") right center / cover no-repeat;
+        --hero-tint: linear-gradient(90deg, #ffe7eff7 0%, #ffe7efdc 28%, #ffc6d83d 74%);
       }
     }
     @media (max-width: 34rem) {
@@ -284,13 +309,15 @@
       .topbar { min-height: 54px; }
       .hero {
         --art-height: calc(100% - 9.35rem);
+        --hero-tint: linear-gradient(180deg, var(--rose-wash), #ffc6d838 54px) center bottom / 100% var(--art-height) no-repeat;
+        --art-layout: 95% bottom / auto var(--art-height) no-repeat;
         display: block;
         min-height: clamp(325px, 90vw, 420px);
         aspect-ratio: auto;
         border-radius: 23px;
-        background: linear-gradient(180deg, var(--rose-wash), #ffc6d838 54px) center bottom / 100% var(--art-height) no-repeat,
-          var(--rose-wash) url("cats.webp") 95% bottom / auto var(--art-height) no-repeat;
       }
+      .cat-cheer { top: auto; height: var(--art-height); }
+      .cat-cheer::before { left: 57%; }
       .hero-copy { padding: 22px 21px 0; }
       .hero-note { margin-bottom: 6px; }
       .hero-description { margin-top: 9px; }
@@ -299,11 +326,12 @@
       .progress { min-height: 86px; margin-block: 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
+      .cat-reaction { display: none; }
       .stamp.is-stamping, .stamp.is-stamping .paw, .reward { animation: none; }
       .stamp.is-stamping::before, .stamp.is-stamping::after { content: none; }
     }
   </style>
-  <script type="module" src="tracker.js?v=8"></script>
+  <script type="module" src="tracker.js?v=9"></script>
 </head>
 <body>
   <header class="shell topbar" id="water">
@@ -314,11 +342,12 @@
     </nav>
   </header>
   <main class="shell">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" data-stamps="0" aria-labelledby="hero-title">
+      <div class="cat-reaction" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="hero-note"><span class="sparkle" aria-hidden="true">✦</span> 猫猫来提醒</p>
         <h1 id="hero-title">云云喝水记</h1>
-        <p class="hero-description">喵～云云，先喝几口水吧！<br>金渐层和三花猫陪你打卡。</p>
+        <p class="hero-description"><span id="cat-greeting" aria-live="polite">喵～云云，先喝几口水吧！</span><br>金渐层和三花猫陪你打卡。</p>
       </div>
     </section>
     <section id="water-account" class="water-account" aria-label="打卡账号"></section>
