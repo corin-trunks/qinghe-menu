@@ -1,6 +1,6 @@
 import { mountCalendar } from "./calendar.js?v=3";
 import { mountAccount } from "./account.js?v=4";
-import { accountStorageKey, createRewardsClient } from "./rewards.js?v=4";
+import { accountStorageKey, createRewardsClient } from "./rewards.js?v=5";
 
 const dailyLimit = 3;
 const rewardPerStamp = 10;
