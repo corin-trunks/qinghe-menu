@@ -14,7 +14,7 @@ function dateKey(date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function mountCalendar(container, { readRecords, readToday, onRedeem, onBackfill }) {
+export function mountCalendar(container, { readRecords, readToday, onRedeem, onBackfill }, initialReward) {
   container.innerHTML = `
     <div class="calendar-header">
       <h2>喝水日历</h2>
@@ -335,6 +335,6 @@ export function mountCalendar(container, { readRecords, readToday, onRedeem, onB
     onRedeem(count);
   });
 
-  refresh();
+  refresh(initialReward);
   return { refresh };
 }

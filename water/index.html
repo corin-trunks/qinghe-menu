@@ -6,10 +6,13 @@
   <meta name="theme-color" content="#fff4f7">
   <meta name="description" content="云云的每日喝水打卡。喝完一升记一次，金渐层和三花猫陪你一起打卡。">
   <title>云云喝水记</title>
-  <script src="../site-navigation.js" data-site-page="water"></script>
-  <link rel="preload" as="image" type="image/webp" href="cats-huajuan-rest.webp">
-  <link rel="stylesheet" href="calendar.css?v=5">
-  <link rel="stylesheet" href="account.css?v=2">
+  <link rel="preconnect" href="https://i3hoawka2xeuy7akonmlg2bene0deiiq.lambda-url.ap-southeast-2.on.aws" crossorigin>
+  <link rel="preload" as="image" href="cats-huajuan-rest-mobile.webp" media="(max-width: 34rem)" fetchpriority="high">
+  <link rel="preload" as="image" href="cats-huajuan-rest-wide.webp" media="not all and (max-width: 34rem)" fetchpriority="high">
+  <link rel="modulepreload" href="account.js?v=5">
+  <link rel="modulepreload" href="rewards.js?v=5">
+  <script type="module" src="tracker.js?v=12"></script>
+  <script defer src="../site-navigation.js" data-site-page="water"></script>
   <style>
     :root {
       --ink: #51373d;
@@ -84,7 +87,8 @@
     .site-brand .drop { color: var(--paw-pink); }
 
     .hero {
-      --cat-art: url("cats-huajuan-rest.webp");
+      --cat-wide: url("cats-huajuan-rest-wide.webp");
+      --cat-mobile: url("cats-huajuan-rest-mobile.webp");
       --hero-tint: linear-gradient(90deg, #ffe7ef 1%, #ffe7eff5 21%, #ffe2eb80 46%, #ffc6d83d 70%);
       --art-layout: right center / cover no-repeat;
       position: relative;
@@ -99,6 +103,7 @@
       box-shadow: var(--card-shadow);
     }
     .hero, .cat-before {
+      --cat-art: var(--cat-wide);
       background: var(--hero-tint), var(--rose-wash) var(--cat-art) var(--art-layout);
     }
     .hero-copy { position: relative; padding: 40px clamp(28px, 6vw, 62px); }
@@ -307,10 +312,11 @@
     @media (max-width: 34rem) {
       .shell { width: calc(100% - 28px); }
       .topbar { min-height: 54px; }
+      .hero, .cat-before { --cat-art: var(--cat-mobile); }
       .hero {
         --art-height: calc(100% - 9.35rem);
         --hero-tint: linear-gradient(180deg, var(--rose-wash), #ffc6d838 54px) center bottom / 100% var(--art-height) no-repeat;
-        --art-layout: 95% bottom / auto var(--art-height) no-repeat;
+        --art-layout: right bottom / auto var(--art-height) no-repeat;
         display: block;
         min-height: clamp(325px, 90vw, 420px);
         aspect-ratio: auto;
@@ -330,8 +336,132 @@
       .stamp.is-stamping, .stamp.is-stamping .paw, .reward { animation: none; }
       .stamp.is-stamping::before, .stamp.is-stamping::after { content: none; }
     }
+
+    .water-account {
+      --water-account-ink: #703b35;
+      --water-account-muted: #79504a;
+      --water-account-accent: #994c47;
+      --water-account-border: #efcfca;
+      --water-account-surface: #fff0ed;
+      margin: 16px 0 0;
+      padding: clamp(13px, 3.1vw, 20px);
+      border: 1px solid var(--water-account-border);
+      border-radius: 20px;
+      background: var(--water-account-surface);
+      color: var(--water-account-ink);
+    }
+
+    .water-account [hidden] { display: none !important; }
+    .water-account-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      min-width: 0;
+    }
+    .water-account-intro { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .water-account-icon {
+      display: block;
+      position: relative;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f8d9d6;
+      color: #9b514d;
+    }
+    .water-account-icon::before, .water-account-icon::after {
+      position: absolute;
+      left: 50%;
+      content: "";
+      transform: translateX(-50%);
+      background: currentColor;
+    }
+    .water-account-icon::before { top: 7px; width: 7px; height: 7px; border-radius: 50%; }
+    .water-account-icon::after { inset-block-start: 16px; width: 13px; height: 8px; border-radius: 9px 9px 5px 5px; }
+    .water-account-copy { min-width: 0; }
+    .water-account-title, .water-account-description, .water-account-error { margin: 0; }
+    .water-account-title { font-size: .95rem; font-weight: 760; color: var(--water-account-ink); }
+    .water-account-description { margin-top: 2px; color: var(--water-account-muted); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .water-account button {
+      min-height: 44px;
+      min-width: 48px;
+      padding: 6px 12px;
+      border: 1px solid #deb7b0;
+      border-radius: 10px;
+      background: #fff9f7;
+      color: var(--water-account-ink);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .water-account button:hover { background: #f9ded9; }
+    .water-account button.water-account-primary {
+      border-color: var(--water-account-accent);
+      background: var(--water-account-accent);
+      color: white;
+    }
+    .water-account button.water-account-primary:hover { background: #853e3a; }
+    .water-account button:disabled, .water-account input:disabled { opacity: .65; cursor: wait; }
+
+    .water-account-form {
+      display: grid;
+      justify-items: start;
+      gap: 12px;
+      margin-top: 13px;
+      padding: clamp(11px, 2.5vw, 17px);
+      border: 1px solid #f3d9d3;
+      border-radius: 14px;
+      background: #fffaf7;
+    }
+    .water-account-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .water-account-fields label { display: grid; gap: 5px; color: var(--water-account-ink); font-size: .9rem; font-weight: 700; }
+    .water-account input {
+      width: 100%;
+      min-height: 44px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #d8b5ae;
+      border-radius: 9px;
+      background: #fff;
+      color: #483526;
+      font: inherit;
+      font-size: 1rem;
+    }
+    .water-account-error {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fce2dc;
+      color: #8f2d26;
+      font-size: .9rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .water-account-visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 34rem) {
+      .water-account { margin-top: 15px; }
+    }
+    @media (max-width: 25rem) {
+      .water-account-intro { gap: 7px; }
+      .water-account-icon { width: 30px; height: 30px; }
+      .water-account-bar { gap: 8px; }
+      .water-account button { min-width: 44px; padding-inline: 8px; }
+      .water-account-fields { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
-  <script type="module" src="tracker.js?v=11"></script>
 </head>
 <body>
   <header class="shell topbar" id="water">
@@ -350,7 +480,31 @@
         <p class="hero-description"><span id="cat-greeting" aria-live="polite">喵～云云，先喝几口水吧！</span><br>金渐层和三花猫陪你打卡。</p>
       </div>
     </section>
-    <section id="water-account" class="water-account" aria-label="打卡账号"></section>
+    <section id="water-account" class="water-account" aria-label="打卡账号">
+      <div class="water-account-bar">
+        <div class="water-account-intro">
+          <span class="water-account-icon" aria-hidden="true"></span>
+          <div class="water-account-copy">
+            <h2 class="water-account-title">打卡账号</h2>
+            <p class="water-account-description" data-account-description>登录后查看打卡和兑换记录。</p>
+          </div>
+        </div>
+        <button type="button" data-account-logout hidden>退出登录</button>
+      </div>
+      <form method="post" onsubmit="event.preventDefault()" class="water-account-form" aria-label="登录打卡账号">
+        <div class="water-account-fields">
+          <label for="water-account-username">用户名
+            <input id="water-account-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+          </label>
+          <label for="water-account-password">密码
+            <input id="water-account-password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+        </div>
+        <button class="water-account-primary" type="submit" disabled>登录</button>
+      </form>
+      <p class="water-account-error" data-account-error role="alert" hidden></p>
+      <p class="water-account-visually-hidden" data-account-status role="status" aria-atomic="true"></p>
+    </section>
     <p class="storage-note" id="sync-loading" role="status" hidden>正在验证登录状态并同步打卡记录…</p>
     <p class="sync-error" id="sync-error" hidden>
       <span id="sync-error-message" role="status"></span>

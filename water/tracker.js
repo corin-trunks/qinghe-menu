@@ -1,5 +1,4 @@
-import { mountCalendar } from "./calendar.js?v=3";
-import { mountAccount } from "./account.js?v=4";
+import { mountAccount } from "./account.js?v=5";
 import { accountStorageKey, createRewardsClient } from "./rewards.js?v=5";
 
 const dailyLimit = 3;
@@ -19,13 +18,12 @@ const hero = document.querySelector(".hero");
 const catReaction = hero.querySelector(".cat-reaction");
 const catGreeting = document.querySelector("#cat-greeting");
 const catMoods = [
-  { image: "cats-huajuan-rest.webp", greeting: catGreeting.textContent },
-  { image: "cats-huajuan-curious.webp", greeting: "一枚章，猫猫歪头看水杯。" },
-  { image: "cats-huajuan-paw.webp", greeting: "两枚章，金渐层抬起小爪。" },
-  { image: "cats-huajuan-nuzzle.webp", greeting: "三枚章盖满啦，两只猫贴脸蹭蹭。" },
+  { image: "rest", greeting: catGreeting.textContent },
+  { image: "curious", greeting: "一枚章，猫猫歪头看水杯。" },
+  { image: "paw", greeting: "两枚章，金渐层抬起小爪。" },
+  { image: "nuzzle", greeting: "三枚章盖满啦，两只猫贴脸蹭蹭。" },
 ];
-const nextCatImage = new Image();
-nextCatImage.fetchPriority = "low";
+const mobilePortrait = window.matchMedia("(max-width: 34rem)");
 const privateContent = document.querySelector("#water-private");
 const calendarContainer = document.querySelector("#water-calendar");
 const button = document.querySelector("#check-in");
@@ -50,10 +48,15 @@ try {
 let records = new Map();
 let state;
 let calendar;
+let calendarLoad;
+let calendarStyles;
+let calendarModuleFailures = 0;
 let accountGeneration = 0;
 let displayedDay;
 let operationQueue = Promise.resolve();
 let refreshing = false;
+let readingState = false;
+let lastVerifiedAt = 0;
 let redeeming = false;
 let redemptionError = "";
 let midnightTimer;
@@ -82,8 +85,75 @@ function calendarMessage() {
   return "";
 }
 
+function calendarReward() {
+  return {
+    available: state.available * rewardPerStamp,
+    redeemStatus: calendarMessage(),
+    pending: redeeming,
+  };
+}
+
+function loadCalendarStyles() {
+  if (!calendarStyles) {
+    calendarStyles = new Promise((resolve, reject) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "calendar.css?v=5";
+      link.onload = resolve;
+      link.onerror = () => {
+        link.remove();
+        calendarStyles = undefined;
+        reject(new Error("Calendar stylesheet unavailable"));
+      };
+      document.head.append(link);
+    });
+  }
+  return calendarStyles;
+}
+
+function renderCalendar() {
+  if (calendar) {
+    calendar.refresh(calendarReward());
+    return;
+  }
+  if (calendarLoad) return;
+
+  calendarContainer.textContent = "正在加载喝水日历…";
+  // A failed module request can stay cached until its URL changes.
+  const retry = calendarModuleFailures ? `&retry=${calendarModuleFailures}` : "";
+  const module = import(`./calendar.js?v=4${retry}`).catch(error => {
+    calendarModuleFailures += 1;
+    throw error;
+  });
+  calendarLoad = Promise.all([module, loadCalendarStyles()]).then(([{ mountCalendar }]) => {
+    if (!hasActiveTracker()) return;
+    calendar = mountCalendar(calendarContainer, {
+      readRecords: () => records,
+      readToday: todayKey,
+      onBackfill: requestBackfill,
+      onRedeem: requestRedemption,
+    }, calendarReward());
+  }).catch(() => {
+    if (!hasActiveTracker()) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "重试";
+    button.addEventListener("click", renderCalendar, { once: true });
+    calendarContainer.replaceChildren("日历暂时加载失败。 ", button);
+  }).finally(() => { calendarLoad = undefined; });
+}
+
 function hasActiveTracker(generation = accountGeneration) {
   return Boolean(state && client.readAccount() && generation === accountGeneration);
+}
+
+function portraitFile(mood, size) {
+  return `cats-huajuan-${mood.image}-${size}.webp`;
+}
+
+function setPortrait(element, mood) {
+  element.style.setProperty("--cat-mobile", `url("${portraitFile(mood, "mobile")}")`);
+  element.style.setProperty("--cat-wide", `url("${portraitFile(mood, "wide")}")`);
 }
 
 function showCatMood(count, celebrate, day) {
@@ -94,13 +164,13 @@ function showCatMood(count, celebrate, day) {
     const before = document.createElement("span");
     before.className = "cat-before";
     const oldMood = catMoods[displayedDay === day ? previous : 0];
-    before.style.setProperty("--cat-art", `url("${oldMood.image}")`);
+    setPortrait(before, oldMood);
     const cheer = document.createElement("span");
     cheer.className = "cat-cheer";
     catReaction.append(before, cheer);
   }
   const mood = catMoods[count];
-  hero.style.setProperty("--cat-art", `url("${mood.image}")`);
+  setPortrait(hero, mood);
   hero.dataset.stamps = String(count);
   catGreeting.textContent = mood.greeting;
 }
@@ -115,16 +185,6 @@ function render({ earnedReward = false } = {}) {
   accountPanel.refresh({ account: verified ? account : null, awaitingVerification: Boolean(account && !verified) });
   if (!verified) return;
 
-  const nextMood = catMoods[count + 1];
-  if (nextMood && nextCatImage.getAttribute("src") !== nextMood.image) nextCatImage.src = nextMood.image;
-  if (!calendar) {
-    calendar = mountCalendar(calendarContainer, {
-      readRecords: () => records,
-      readToday: todayKey,
-      onBackfill: requestBackfill,
-      onRedeem: requestRedemption,
-    });
-  }
   if (displayedDay !== day) {
     displayedDay = day;
     time.dateTime = day;
@@ -155,15 +215,12 @@ function render({ earnedReward = false } = {}) {
       : count === dailyLimit - 1 ? "再喝半升，就能盖上今天最后一枚猫爪章啦！" : instructions;
   }
 
-  calendar.refresh({
-    available: state.available * rewardPerStamp,
-    redeemStatus: calendarMessage(),
-    pending: redeeming,
-  });
+  renderCalendar();
 }
 
 function updateState(next, options) {
   state = next;
+  lastVerifiedAt = performance.now();
   records = new Map(next.records.map(({ date, count }) => [date, count]));
   syncError.hidden = true;
   render(options);
@@ -178,6 +235,7 @@ function runOperation(operation) {
 function clearPreviousAccount() {
   accountGeneration += 1;
   state = undefined;
+  lastVerifiedAt = 0;
   records = new Map();
   displayedDay = undefined;
   redeeming = false;
@@ -247,6 +305,7 @@ function logoutAccount() {
 
 async function readState() {
   if (!client.readAccount()) return;
+  readingState = true;
   if (!state) {
     syncLoading.hidden = false;
     syncError.hidden = true;
@@ -254,6 +313,7 @@ async function readState() {
   try {
     updateState(await client.state());
   } finally {
+    readingState = false;
     syncLoading.hidden = true;
   }
 }
@@ -285,6 +345,11 @@ function checkIn() {
   if (!hasActiveTracker(generation)) return;
   enqueue(async () => {
     if (!hasActiveTracker(generation)) return;
+    const nextMood = catMoods[(records.get(todayKey()) ?? 0) + 1];
+    if (nextMood) {
+      const image = new Image();
+      image.src = portraitFile(nextMood, mobilePortrait.matches ? "mobile" : "wide");
+    }
     const next = await client.checkIn();
     updateState(next, { earnedReward: next.outcome === "accepted" });
     changes?.postMessage("updated");
@@ -339,7 +404,9 @@ function requestRedemption(count) {
 }
 
 function refreshOnReturn() {
-  refresh();
+  // Focus, visibilitychange and pageshow often fire together on mobile.
+  const recent = state && displayedDay === localDate(new Date()) && performance.now() - lastVerifiedAt < 1500;
+  if (!readingState && !recent) refresh();
   scheduleMidnight();
 }
 
@@ -359,7 +426,9 @@ window.addEventListener("storage", (event) => {
     refresh();
   }
 });
-window.addEventListener("pageshow", refreshOnReturn);
+window.addEventListener("pageshow", event => {
+  if (event.persisted) refreshOnReturn();
+});
 window.addEventListener("focus", refreshOnReturn);
 window.addEventListener("online", refresh);
 document.addEventListener("visibilitychange", () => {

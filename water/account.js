@@ -1,30 +1,4 @@
 export function mountAccount(container, { onLogin, onLogout }) {
-  container.innerHTML = `
-    <div class="water-account-bar">
-      <div class="water-account-intro">
-        <span class="water-account-icon" aria-hidden="true"></span>
-        <div class="water-account-copy">
-          <h2 class="water-account-title">打卡账号</h2>
-          <p class="water-account-description" data-account-description></p>
-        </div>
-      </div>
-      <button type="button" data-account-logout hidden>退出登录</button>
-    </div>
-    <form class="water-account-form" aria-label="登录打卡账号">
-      <div class="water-account-fields">
-        <label for="water-account-username">用户名
-          <input id="water-account-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-        </label>
-        <label for="water-account-password">密码
-          <input id="water-account-password" name="password" type="password" autocomplete="current-password" required>
-        </label>
-      </div>
-      <button class="water-account-primary" type="submit">登录</button>
-    </form>
-    <p class="water-account-error" data-account-error role="alert" hidden></p>
-    <p class="water-account-visually-hidden" data-account-status role="status" aria-atomic="true"></p>
-  `;
-
   const description = container.querySelector("[data-account-description]");
   const logout = container.querySelector("[data-account-logout]");
   const form = container.querySelector("form");
@@ -99,5 +73,6 @@ export function mountAccount(container, { onLogin, onLogout }) {
     }
   });
 
+  submit.disabled = false;
   return { refresh, showError };
 }
