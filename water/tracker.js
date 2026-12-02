@@ -20,9 +20,9 @@ const catReaction = hero.querySelector(".cat-reaction");
 const catGreeting = document.querySelector("#cat-greeting");
 const catMoods = [
   { image: "cats.webp", greeting: catGreeting.textContent },
-  { image: "cats-happy.webp", greeting: "一枚章啦，猫猫开心地笑了！" },
-  { image: "cats-happier.webp", greeting: "两枚章啦，猫猫笑弯了眼！" },
-  { image: "cats-delighted.webp", greeting: "三枚章盖满，猫猫超级开心！" },
+  { image: "cats-curious.webp", greeting: "一枚章，猫猫歪头看水杯。" },
+  { image: "cats-paw.webp", greeting: "两枚章，金渐层抬起小爪。" },
+  { image: "cats-nuzzle.webp", greeting: "三枚章盖满啦，两只猫贴脸蹭蹭。" },
 ];
 const nextCatImage = new Image();
 nextCatImage.fetchPriority = "low";
